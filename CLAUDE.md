@@ -1,0 +1,97 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+마케팅 팀 에이전트 시스템 — 해외 유튜브 채널을 모니터링하고, Gemini API로 최신 영상을 분석·요약하여 뉴스레터와 X 쓰레드로 가공하는 마케팅 자동화 시스템.
+
+## Project Structure
+
+```
+260302 research Agent/
+├── youtube_summarizer.py             ← Gemini API 기반 채널 체크 & 영상 요약 스크립트
+├── youtube-channels.md               ← 모니터링할 유튜브 채널 목록
+├── .env                              ← GEMINI_API_KEY 등 환경변수
+├── CLAUDE.md
+├── output/                           ← 날짜별 결과물 저장 (YYYY-MM-DD.md)
+└── .claude/
+    ├── agents/
+    │   └── youtube-researcher.md     ← 리서치 서브에이전트 (youtube_summarizer.py 호출)
+    ├── skills/
+    │   ├── marketing/
+    │   │   └── SKILL.md              ← 메인 오케스트레이터 스킬
+    │   ├── newsletter/
+    │   │   ├── SKILL.md              ← 뉴스레터 작성 스킬
+    │   │   └── example.md            ← 뉴스레터 형식 예시
+    │   └── thread/
+    │       ├── SKILL.md              ← 쓰레드 작성 스킬
+    │       └── example.md            ← 쓰레드 형식 예시
+    ├── settings.json
+    └── settings.local.json
+```
+
+## 워크플로우
+
+```
+/marketing                              → 채널 자동 체크 → 최신 영상 요약 → 뉴스레터 + 쓰레드
+/marketing [유튜브 링크]                 → 해당 영상 바로 요약 → 뉴스레터 + 쓰레드
+/marketing [유튜브 링크] [유튜브 링크]    → 여러 영상 요약 → 뉴스레터 + 쓰레드
+```
+
+내부 흐름:
+```
+/marketing 실행
+  → $ARGUMENTS 분기 판단
+  → youtube-researcher 서브에이전트가 youtube_summarizer.py 실행
+    → --check: 채널 HTML 파싱으로 최신 영상 목록 확인
+    → --summarize: Gemini API로 영상 내용 직접 분석·요약
+  → 뉴스레터 작성 (newsletter 스킬 형식)
+  → X 쓰레드 작성 (thread 스킬 형식)
+  → output/YYYY-MM-DD.md 파일로 저장
+```
+
+## 사용 방법
+
+```bash
+# 전체 파이프라인 — 채널 자동 체크
+/marketing
+
+# 특정 영상 직접 지정
+/marketing https://www.youtube.com/watch?v=xxxxx
+/marketing https://www.youtube.com/watch?v=aaa https://www.youtube.com/watch?v=bbb
+
+# 개별 스킬 실행
+/newsletter [주제]        # 뉴스레터만 작성
+/thread [주제]            # 쓰레드만 작성
+
+# 스크립트 직접 실행
+python youtube_summarizer.py --check                    # 전체 채널 최신 영상 확인
+python youtube_summarizer.py --summarize <URL> [URL...]  # 영상 요약
+
+# 채널 관리
+# youtube-channels.md 파일을 직접 편집하여 채널 추가/제거
+```
+
+## 주요 컴포넌트
+
+- **youtube_summarizer.py**: Gemini API(gemini-3-flash-preview) 기반 핵심 스크립트
+  - `load_channels()` — youtube-channels.md에서 채널 URL 파싱
+  - `check_latest_videos()` — 채널 페이지 HTML 파싱으로 최신 영상 목록 추출
+  - `summarize_video()` — Gemini에 영상 URL을 넘겨 한국어 요약 생성
+- **youtube-channels.md**: 모니터링 대상 채널 목록 (사용자가 직접 관리)
+- **youtube-researcher 에이전트**: youtube_summarizer.py를 호출하여 리서치 수행
+- **/marketing 스킬**: 전체 파이프라인 오케스트레이션 (인자 분기 포함)
+- **/newsletter 스킬**: 리서치 결과를 투쏠 페르소나의 뉴스레터 형식으로 가공
+  - `SKILL.md` — 작성 규칙 + 페르소나/톤 정의
+  - `example.md` — 기본 구조 템플릿 + 실제 예시
+- **/thread 스킬**: 리서치 결과를 X 알고리즘 친화적 쓰레드 형식으로 가공
+  - `SKILL.md` — 작성 규칙 + X 알고리즘 최적화 규칙 + 페르소나/톤 정의
+  - `example.md` — 기본 구조 템플릿 + 실제 예시 3개
+
+## Notes
+
+- 모든 출력물은 한국어로 작성된다.
+- 결과물은 `output/YYYY-MM-DD.md` 형식으로 날짜별 저장된다.
+- 채널 추가 시 `youtube-channels.md`의 테이블 형식을 따른다.
+- `.env` 파일에 `GEMINI_API_KEY`가 필요하다.

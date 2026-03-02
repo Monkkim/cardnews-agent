@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(head:*)",
+      "Bash(cd:*)",
+      "Bash(cd \"D:/Antigravity File/26-3/260302 research Agent\" && python -c \"import requests; print\\('requests OK'\\)\" 2>&1 || python -c \"import httpx; print\\('httpx OK'\\)\" 2>&1)"
+    ]
+  }
+}
