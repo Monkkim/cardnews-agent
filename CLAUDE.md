@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ├── youtube-channels.md               ← 모니터링할 유튜브 채널 목록
 ├── .env                              ← GEMINI_API_KEY 등 환경변수
 ├── CLAUDE.md
-├── output/                           ← 날짜별 결과물 저장 (YYYY-MM-DD.md)
+├── output/                           ← 날짜별 결과물 저장 (Ne/Th/Re 분리)
 └── .claude/
     ├── agents/
     │   └── youtube-researcher.md     ← 리서치 서브에이전트 (youtube_summarizer.py 호출)
@@ -48,7 +48,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     → --summarize: Gemini API로 영상 내용 직접 분석·요약
   → 뉴스레터 작성 (newsletter 스킬 형식)
   → X 쓰레드 작성 (thread 스킬 형식)
-  → output/YYYY-MM-DD.md 파일로 저장
+  → output/YYYY-MM-DD-Ne.md, YYYY-MM-DD-Th.md, YYYY-MM-DD-Re.md 파일로 분리 저장
 ```
 
 ## 사용 방법
@@ -85,6 +85,7 @@ python youtube_summarizer.py --summarize <URL> [URL...]  # 영상 요약
 - **/newsletter 스킬**: 리서치 결과를 투쏠 페르소나의 뉴스레터 형식으로 가공
   - `SKILL.md` — 작성 규칙 + 페르소나/톤 정의
   - `example.md` — 기본 구조 템플릿 + 실제 예시
+  - **중요**: 보고서 형식(번호 섹션, 출처/시사점 라벨) 금지. 하나의 자연스러운 편지체 글로 작성.
 - **/thread 스킬**: 리서치 결과를 X 알고리즘 친화적 쓰레드 형식으로 가공
   - `SKILL.md` — 작성 규칙 + X 알고리즘 최적화 규칙 + 페르소나/톤 정의
   - `example.md` — 기본 구조 템플릿 + 실제 예시 3개
@@ -92,6 +93,7 @@ python youtube_summarizer.py --summarize <URL> [URL...]  # 영상 요약
 ## Notes
 
 - 모든 출력물은 한국어로 작성된다.
-- 결과물은 `output/YYYY-MM-DD.md` 형식으로 날짜별 저장된다.
+- 결과물은 `output/YYYY-MM-DD-Ne.md`, `YYYY-MM-DD-Th.md`, `YYYY-MM-DD-Re.md`로 분리 저장된다.
+- 같은 날 2회 이상 실행 시 `YYYY-MM-DD(2)-Ne.md` 식으로 번호를 붙인다.
 - 채널 추가 시 `youtube-channels.md`의 테이블 형식을 따른다.
 - `.env` 파일에 `GEMINI_API_KEY`가 필요하다.
