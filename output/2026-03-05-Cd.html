@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>클로드 코드 스킬, 99%가 모르는 숨겨진 무기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      padding: 40px 0;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+
+    .card {
+      width: 1080px;
+      height: 1350px;
+      background: linear-gradient(160deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      color: #ffffff;
+    }
+
+    .brand {
+      position: absolute;
+      bottom: 48px;
+      left: 60px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #9ca3af;
+      letter-spacing: 1px;
+    }
+
+    .nav-arrow {
+      position: absolute;
+      bottom: 48px;
+      right: 60px;
+      font-size: 28px;
+      color: #4b5563;
+    }
+
+    .slide-counter {
+      position: absolute;
+      top: 48px;
+      right: 60px;
+      font-size: 14px;
+      color: #6b7280;
+      font-weight: 600;
+    }
+
+    .card.cover .category {
+      font-size: 16px;
+      font-weight: 600;
+      color: #9ca3af;
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+    }
+
+    .card.cover .title {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 20px;
+    }
+
+    .card.cover .subtitle {
+      font-size: 22px;
+      font-weight: 400;
+      color: #9ca3af;
+      line-height: 1.6;
+    }
+
+    .card.content .card-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f59e0b;
+      letter-spacing: 2px;
+      margin-bottom: 32px;
+    }
+
+    .card.content .headline {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 32px;
+    }
+
+    .card.content .body-text {
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.8;
+      color: #d1d5db;
+    }
+
+    .card.content .bullets {
+      list-style: none;
+      padding: 0;
+    }
+
+    .card.content .bullets li {
+      font-size: 22px;
+      line-height: 1.8;
+      color: #d1d5db;
+      padding-left: 24px;
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .card.content .bullets li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #f59e0b;
+    }
+
+    .card.cta .summary {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.6;
+      margin-bottom: 40px;
+    }
+
+    .card.cta .action {
+      font-size: 22px;
+      color: #f59e0b;
+      font-weight: 600;
+      margin-bottom: 32px;
+    }
+
+    .card.cta .source {
+      font-size: 16px;
+      color: #6b7280;
+      line-height: 1.8;
+    }
+
+    .accent {
+      color: #f59e0b;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 카드 1: 커버 -->
+  <div class="card cover">
+    <span class="slide-counter">1/7</span>
+    <div class="category">AI 도구 활용</div>
+    <h1 class="title">클로드 코드 <span class="accent">'스킬'</span>,<br>99%가 모르는 숨겨진 무기</h1>
+    <p class="subtitle">프롬프트 저장이 아닙니다. AI에게 넘기는 플레이북입니다.</p>
+    <div class="brand">투쏠 AI</div>
+    <div class="nav-arrow">→</div>
+  </div>
+
+  <!-- 카드 2 -->
+  <div class="card content">
+    <span class="slide-counter">2/7</span>
+    <div class="card-label">POINT 01</div>
+    <h2 class="headline">스킬 = AI의 <span class="accent">SOP</span>입니다</h2>
+    <p class="body-text">
+      신입사원한테 SOP 넘기듯,<br>
+      AI 에이전트한테 넘기는 <span class="accent">표준 작업 절차서</span>입니다.<br><br>
+      "이거 해줘"가 아니라<br>
+      "이 절차대로, 이 형식으로, 이 참고자료 보면서 해줘"인 거죠.
+    </p>
+    <div class="brand">투쏠 AI</div>
+    <div class="nav-arrow">→</div>
+  </div>
+
+  <!-- 카드 3 -->
+  <div class="card content">
+    <span class="slide-counter">3/7</span>
+    <div class="card-label">POINT 02</div>
+    <h2 class="headline">스킬, 이렇게 구성됩니다</h2>
+    <ul class="bullets">
+      <li><span class="accent">SKILL.md</span> — 작업 명세서</li>
+      <li>실행할 스크립트 — 자동화 코드</li>
+      <li>예시 케이스 — 참고 자료</li>
+      <li>미디어 자산 — 필요한 리소스</li>
+    </ul>
+    <div class="brand">투쏠 AI</div>
+    <div class="nav-arrow">→</div>
+  </div>
+
+  <!-- 카드 4 -->
+  <div class="card content">
+    <span class="slide-counter">4/7</span>
+    <div class="card-label">POINT 03</div>
+    <h2 class="headline">AI는 매뉴얼을<br><span class="accent">목차부터</span> 읽습니다</h2>
+    <p class="body-text">
+      처음부터 전부 읽지 않습니다.<br>
+      <span class="accent">점진적 공개(Progressive Disclosure)</span> 방식으로<br>
+      메타데이터만 먼저 보고,<br>
+      필요한 시점에 세부 내용을 로딩합니다.
+    </p>
+    <div class="brand">투쏠 AI</div>
+    <div class="nav-arrow">→</div>
+  </div>
+
+  <!-- 카드 5 -->
+  <div class="card content">
+    <span class="slide-counter">5/7</span>
+    <div class="card-label">POINT 04</div>
+    <h2 class="headline">많다고 좋은 게 <span class="accent">아닙니다</span></h2>
+    <p class="body-text">
+      스킬을 잔뜩 깔면 <span class="accent">컨텍스트 윈도우</span>가 다 차버립니다.<br><br>
+      스킬끼리 충돌하면 AI가 혼란을 일으키기도 합니다.<br>
+      권장은 <span class="accent">16,000자 미만</span>. 적게, 그러나 정교하게.
+    </p>
+    <div class="brand">투쏠 AI</div>
+    <div class="nav-arrow">→</div>
+  </div>
+
+  <!-- 카드 6 -->
+  <div class="card content">
+    <span class="slide-counter">6/7</span>
+    <div class="card-label">핵심 정리</div>
+    <h2 class="headline">스킬 서너 개로<br><span class="accent">SaaS를 대체</span>합니다</h2>
+    <p class="body-text">
+      콘텐츠 생성, SEO 분석, 데이터 처리까지<br>
+      월 구독료 몇십만 원짜리 소프트웨어가 하던 일을<br>
+      <span class="accent">슬래시 명령어 하나</span>로 끝낼 수 있습니다.
+    </p>
+    <div class="brand">투쏠 AI</div>
+    <div class="nav-arrow">→</div>
+  </div>
+
+  <!-- 카드 7: CTA -->
+  <div class="card cta">
+    <span class="slide-counter">7/7</span>
+    <div class="summary">
+      어떤 도구를 쓰느냐가 아니라,<br>
+      우리 팀의 노하우를 <span class="accent">AI가 실행할 수 있는 형태</span>로<br>
+      얼마나 잘 정리했느냐가 경쟁력입니다.
+    </div>
+    <div class="action">📌 저장하고 나중에 다시 보세요!</div>
+    <div class="source">
+      📺 99%가 모르는 클로드 코드 '스킬' 최적화 및 비즈니스 활용법<br>
+      🔗 https://www.youtube.com/watch?v=6-D3fg3JUL4
+    </div>
+    <div class="brand">투쏠 AI</div>
+  </div>
+
+</body>
+</html>

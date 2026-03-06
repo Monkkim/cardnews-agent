@@ -4,7 +4,13 @@
       "WebSearch",
       "Bash(head:*)",
       "Bash(cd:*)",
-      "Bash(cd \"D:/Antigravity File/26-3/260302 research Agent\" && python -c \"import requests; print\\('requests OK'\\)\" 2>&1 || python -c \"import httpx; print\\('httpx OK'\\)\" 2>&1)"
+      "Bash(cd \"D:/Antigravity File/26-3/260302 research Agent\" && python -c \"import requests; print\\('requests OK'\\)\" 2>&1 || python -c \"import httpx; print\\('httpx OK'\\)\" 2>&1)",
+      "Bash(python:*)",
+      "Bash(gh auth:*)",
+      "Bash(cmd.exe:*)",
+      "Bash(echo:*)",
+      "Bash(start \"\" \"d:\\\\Antigravity File\\\\26-3\\\\260302 research Agent\\\\output\\\\2026-03-05-Cd.html\")",
+      "Bash(del \"d:\\\\Antigravity File\\\\26-3\\\\260302 research Agent\\\\output\\\\2026-03-05-cardnews-temp.json\")"
     ]
   }
 }

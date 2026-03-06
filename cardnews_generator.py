@@ -1,0 +1,946 @@
+#!/usr/bin/env python3
+"""카드뉴스 PNG 생성기 v4
+- Noto Sans KR (약간 굵음)
+- 1:1 세이프존 (YouTube/LinkedIn 크롭 대응)
+- 커버: 다크레드 글로우 + 3D 아이콘
+- 콘텐츠/CTA: Gemini 사진 배경 + 다크 오버레이
+"""
+
+import json
+import os
+import sys
+import re
+import io
+import argparse
+from datetime import date
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+
+# ============================================================
+# 상수
+# ============================================================
+W, H = 1080, 1350
+PAD = 72
+TEXT_W = W - 2 * PAD
+
+# 1:1 세이프존 (중앙 기준)
+SAFE_TOP = (H - W) // 2       # 135
+SAFE_BOTTOM = SAFE_TOP + W    # 1215
+SAFE_H = W                    # 1080
+
+COLORS = {
+    "white": (255, 255, 255),
+    "accent": (190, 35, 35),
+    "accent_bright": (230, 65, 55),
+    "gray": (160, 165, 175),
+    "dark_gray": (80, 80, 90),
+    "light_gray": (215, 215, 225),
+    "source_gray": (115, 115, 125),
+    "divider": (65, 25, 25),
+}
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+FONT_PATH = os.path.join(SCRIPT_DIR, "fonts", "NotoSansKR-Variable.ttf")
+
+GLOW_PRESETS = [
+    [(540, 400, 550, 90), (180, 1050, 400, 50)],
+    [(820, 320, 480, 75), (260, 980, 520, 55)],
+    [(280, 500, 560, 80), (770, 1020, 420, 50)],
+    [(540, 650, 600, 85), (120, 220, 380, 45)],
+    [(720, 480, 500, 75), (220, 880, 460, 55)],
+    [(400, 350, 520, 80), (680, 1050, 440, 50)],
+]
+
+# ============================================================
+# 폰트 — Noto Sans KR Variable
+# ============================================================
+def load_font(size, weight=b"SemiBold"):
+    f = ImageFont.truetype(FONT_PATH, size)
+    f.set_variation_by_name(weight)
+    return f
+
+
+def load_fonts():
+    return {
+        "title": load_font(80, b"Bold"),
+        "headline": load_font(56, b"Bold"),
+        "summary": load_font(36, b"SemiBold"),
+        "body": load_font(26, b"SemiBold"),
+        "action": load_font(28, b"SemiBold"),
+        "subtitle": load_font(28, b"Medium"),
+        "category": load_font(22, b"SemiBold"),
+        "brand": load_font(18, b"SemiBold"),
+        "handle": load_font(15, b"Regular"),
+        "source": load_font(18, b"Regular"),
+        "point": load_font(22, b"SemiBold"),
+        "counter": load_font(16, b"Medium"),
+    }
+
+
+# ============================================================
+# 텍스트 유틸
+# ============================================================
+def text_w(text, font):
+    if not text:
+        return 0
+    bbox = font.getbbox(text)
+    return bbox[2] - bbox[0]
+
+
+def line_h(font):
+    a, d = font.getmetrics()
+    return a + d
+
+
+def strip_accent(text):
+    return re.sub(r"\{/?accent\}", "", text)
+
+
+def parse_accent_map(text):
+    clean = ""
+    amap = []
+    in_acc = False
+    i = 0
+    while i < len(text):
+        if text[i:i + 8] == "{accent}":
+            in_acc = True
+            i += 8
+        elif text[i:i + 9] == "{/accent}":
+            in_acc = False
+            i += 9
+        else:
+            clean += text[i]
+            amap.append(in_acc)
+            i += 1
+    return clean, amap
+
+
+def draw_rich_line(draw, text, x, y, font, default_c, accent_c):
+    parts = re.split(r"(\{accent\}.*?\{/accent\})", text)
+    cx = x
+    for p in parts:
+        if p.startswith("{accent}") and p.endswith("{/accent}"):
+            t = p[8:-9]
+            draw.text((cx, y), t, font=font, fill=accent_c)
+            cx += text_w(t, font)
+        elif p:
+            draw.text((cx, y), p, font=font, fill=default_c)
+            cx += text_w(p, font)
+    return cx
+
+
+def wrap_and_draw(draw, text, x, y, font, spacing, default_c, accent_c, max_w=None, align="left"):
+    if max_w is None:
+        max_w = W - x - PAD
+
+    center_ref = W // 2
+    right_ref = W - PAD
+
+    for raw_line in text.split("\n"):
+        if not raw_line.strip():
+            y += int(spacing * 0.5)
+            continue
+
+        clean_line = strip_accent(raw_line)
+        if text_w(clean_line, font) <= max_w:
+            lx = x
+            if align == "center":
+                lx = center_ref - text_w(clean_line, font) // 2
+            elif align == "right":
+                lx = right_ref - text_w(clean_line, font)
+            draw_rich_line(draw, raw_line, lx, y, font, default_c, accent_c)
+            y += spacing
+        else:
+            clean_full, amap = parse_accent_map(raw_line)
+            words = clean_full.split(" ")
+            lines_info = []
+            cur_start = 0
+            cur_text = ""
+            for word in words:
+                test = f"{cur_text} {word}".strip() if cur_text else word
+                if text_w(test, font) <= max_w or not cur_text:
+                    cur_text = test
+                else:
+                    lines_info.append((cur_start, cur_start + len(cur_text)))
+                    cur_start = cur_start + len(cur_text) + 1
+                    cur_text = word
+            if cur_text:
+                lines_info.append((cur_start, cur_start + len(cur_text)))
+
+            for s, e in lines_info:
+                seg_text = clean_full[s:e]
+                lx = x
+                if align == "center":
+                    lx = center_ref - text_w(seg_text, font) // 2
+                elif align == "right":
+                    lx = right_ref - text_w(seg_text, font)
+                cx = lx
+                si = s
+                while si < e and si < len(clean_full):
+                    is_acc = amap[si] if si < len(amap) else False
+                    seg = ""
+                    while si < e and si < len(amap) and amap[si] == is_acc:
+                        seg += clean_full[si]
+                        si += 1
+                    c = accent_c if is_acc else default_c
+                    draw.text((cx, y), seg, font=font, fill=c)
+                    cx += text_w(seg, font)
+                y += spacing
+    return y
+
+
+# ============================================================
+# 배경
+# ============================================================
+def create_glow_bg(style_idx=0):
+    """다크 배경 + 레드 라디얼 글로우."""
+    base = Image.new("RGB", (W, H), (10, 5, 5))
+    hw, hh = W // 2, H // 2
+    glow = Image.new("RGB", (hw, hh), (0, 0, 0))
+    draw = ImageDraw.Draw(glow)
+
+    spots = GLOW_PRESETS[style_idx % len(GLOW_PRESETS)]
+    for cx, cy, radius, intensity in spots:
+        r = min(int(intensity * 0.95), 255)
+        g = min(int(intensity * 0.15), 255)
+        b = min(int(intensity * 0.10), 255)
+        draw.ellipse(
+            [cx // 2 - radius // 2, cy // 2 - radius // 2,
+             cx // 2 + radius // 2, cy // 2 + radius // 2],
+            fill=(r, g, b),
+        )
+
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=80))
+    glow = glow.resize((W, H), Image.LANCZOS)
+    return ImageChops.add(base, glow)
+
+
+def add_light_streak(img, y_pos, intensity=55):
+    """수평 라이트 스트릭."""
+    streak = Image.new("RGB", (W, H), (0, 0, 0))
+    draw = ImageDraw.Draw(streak)
+    r = min(intensity, 255)
+    g = min(int(intensity * 0.18), 255)
+    b = min(int(intensity * 0.10), 255)
+    draw.rectangle([(0, y_pos - 12), (W, y_pos + 12)], fill=(r, g, b))
+    streak = streak.filter(ImageFilter.GaussianBlur(radius=55))
+    return ImageChops.add(img, streak)
+
+
+def generate_photo_bg(client, bg_hint):
+    """Gemini로 카드 배경 사진 생성."""
+    prompt = (
+        f"Generate a cinematic photograph: {bg_hint}. "
+        "Dark and moody professional photography, dramatic lighting, deep shadows. "
+        "Portrait orientation (3:4 aspect ratio). "
+        "The image should be VERY DARK overall (average brightness below 30%), "
+        "suitable for white text overlay with good readability. "
+        "NO text, NO letters, NO words, NO numbers anywhere. "
+        "High quality editorial photography, cinematic color grading."
+    )
+    try:
+        resp = client.models.generate_content(
+            model="gemini-3-pro-image-preview",
+            contents=prompt,
+            config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
+        )
+        for part in resp.candidates[0].content.parts:
+            if part.inline_data:
+                img = Image.open(io.BytesIO(part.inline_data.data))
+                return img.resize((W, H), Image.LANCZOS)
+    except Exception as e:
+        print(f"    사진 배경 생성 실패: {e}")
+    return None
+
+
+def generate_content_photo(client, photo_hint):
+    """Gemini로 콘텐츠 사진 프레임용 이미지 생성."""
+    prompt = (
+        f"Generate a high-quality photograph: {photo_hint}. "
+        "Professional editorial photography, well-lit, clean composition. "
+        "NO text, NO letters, NO words, NO numbers, NO watermarks. "
+        "High resolution, sharp focus, natural colors."
+    )
+    try:
+        resp = client.models.generate_content(
+            model="gemini-3-pro-image-preview",
+            contents=prompt,
+            config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
+        )
+        for part in resp.candidates[0].content.parts:
+            if part.inline_data:
+                return Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
+    except Exception as e:
+        print(f"    콘텐츠 사진 생성 실패: {e}")
+    return None
+
+
+def apply_dark_overlay(img, opacity=155):
+    """사진 위에 반투명 다크 오버레이."""
+    rgba = img.convert("RGBA")
+    overlay = Image.new("RGBA", (W, H), (5, 2, 2, opacity))
+    return Image.alpha_composite(rgba, overlay).convert("RGB")
+
+
+def create_rounded_mask(size, radius):
+    """둥근 모서리 마스크 생성."""
+    mask = Image.new("L", size, 0)
+    draw = ImageDraw.Draw(mask)
+    draw.rounded_rectangle([(0, 0), (size[0] - 1, size[1] - 1)], radius=radius, fill=255)
+    return mask
+
+
+def place_rounded_photo(base, photo, margin_x=36, margin_top=100, height_ratio=0.75, radius=24):
+    """둥근 모서리 이미지를 카드에 배치. 다크 오버레이 + 하단 그라데이션 포함."""
+    img_w = W - 2 * margin_x
+    img_h = int(H * height_ratio)
+
+    # 비율 맞춰 크롭 + 리사이즈 (상단 기준 크롭 — 인물 얼굴 보존)
+    src_w, src_h = photo.size
+    target_ratio = img_w / img_h
+    src_ratio = src_w / src_h
+    if src_ratio > target_ratio:
+        new_w = int(src_h * target_ratio)
+        left = (src_w - new_w) // 2
+        cropped = photo.crop((left, 0, left + new_w, src_h))
+    else:
+        new_h = int(src_w / target_ratio)
+        cropped = photo.crop((0, 0, src_w, new_h))
+
+    resized = cropped.resize((img_w, img_h), Image.LANCZOS)
+    resized_rgba = resized.convert("RGBA")
+
+    # 전체 약한 다크 오버레이
+    dark_overlay = Image.new("RGBA", (img_w, img_h), (5, 2, 2, 70))
+    resized_rgba = Image.alpha_composite(resized_rgba, dark_overlay)
+
+    # 하단 그라데이션 (텍스트 겹침 가독성)
+    grad_layer = Image.new("RGBA", (img_w, img_h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grad_layer)
+    gs = int(img_h * 0.5)
+    for gy in range(gs, img_h):
+        a = int((gy - gs) / (img_h - gs) * 220)
+        gd.line([(0, gy), (img_w, gy)], fill=(10, 5, 5, a))
+    resized_rgba = Image.alpha_composite(resized_rgba, grad_layer)
+
+    # 둥근 마스크 적용 후 배치
+    mask = create_rounded_mask((img_w, img_h), radius)
+    base.paste(resized_rgba.convert("RGB"), (margin_x, margin_top), mask)
+
+    return base, margin_top + img_h
+
+
+# ============================================================
+# 콘텐츠 사진 프레임 (둥근 모서리 + 드롭 쉐도우)
+# ============================================================
+PHOTO_SHADOW_OFFSET = 8
+PHOTO_SHADOW_BLUR = 18
+PHOTO_SHADOW_ALPHA = 110
+PHOTO_RADIUS = 18
+PHOTO_SHADOW_PAD = PHOTO_SHADOW_OFFSET + PHOTO_SHADOW_BLUR
+
+
+def create_photo_frame(photo_img, frame_w, frame_h):
+    """둥근 모서리 + 드롭 쉐도우 사진 프레임 생성. RGBA 이미지 반환."""
+    radius = PHOTO_RADIUS
+    s_off = PHOTO_SHADOW_OFFSET
+    s_blur = PHOTO_SHADOW_BLUR
+    s_alpha = PHOTO_SHADOW_ALPHA
+
+    # 크롭 + 리사이즈
+    src_w, src_h = photo_img.size
+    target_ratio = frame_w / frame_h
+    src_ratio = src_w / src_h
+    if src_ratio > target_ratio:
+        new_w = int(src_h * target_ratio)
+        left = (src_w - new_w) // 2
+        cropped = photo_img.crop((left, 0, left + new_w, src_h))
+    else:
+        new_h = int(src_w / target_ratio)
+        top = (src_h - new_h) // 2
+        cropped = photo_img.crop((0, top, src_w, top + new_h))
+    resized = cropped.resize((frame_w, frame_h), Image.LANCZOS)
+
+    # 캔버스 (쉐도우 여백 포함)
+    pad = PHOTO_SHADOW_PAD
+    cw, ch = frame_w + pad * 2, frame_h + pad * 2
+    canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+
+    # 드롭 쉐도우
+    shadow = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        [(pad + s_off, pad + s_off),
+         (pad + s_off + frame_w - 1, pad + s_off + frame_h - 1)],
+        radius=radius, fill=(0, 0, 0, s_alpha),
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=s_blur))
+    canvas = Image.alpha_composite(canvas, shadow)
+
+    # 둥근 모서리 사진
+    mask = Image.new("L", (frame_w, frame_h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [(0, 0), (frame_w - 1, frame_h - 1)], radius=radius, fill=255,
+    )
+    photo_rgba = Image.new("RGBA", (frame_w, frame_h), (0, 0, 0, 0))
+    photo_rgba.paste(resized.convert("RGBA"), (0, 0), mask)
+    canvas.paste(photo_rgba, (pad, pad), photo_rgba)
+    return canvas
+
+
+def get_photo_layout(text_align, text_valign, photo_position=None):
+    """텍스트 위치 기반 사진 배치 자동 계산. (x, y, w, h, position) 반환."""
+    if not photo_position or photo_position == "auto":
+        if text_valign == "top":
+            photo_position = "bottom"
+        elif text_valign == "bottom":
+            photo_position = "top"
+        elif text_align == "center":
+            photo_position = "top"
+        else:
+            # middle+left/right: 사진 없음 (텍스트만)
+            return 0, 0, 0, 0, "none"
+
+    profile_y = get_profile_top_y()
+
+    if photo_position in ("top", "bottom"):
+        # 상/하 배치: 텍스트 왼쪽 정렬에 맞춤
+        pw = W - 2 * PAD  # 텍스트 영역과 동일한 너비
+        ph = int(pw * 0.58)
+        px = PAD  # 텍스트 왼쪽과 일직선 정렬
+
+        if photo_position == "top":
+            py = SAFE_TOP + 80
+        else:
+            py = profile_y - 50 - ph + int(H * 0.05)  # 5% 위로 (텍스트와 ~10% 이격)
+            py = max(py, SAFE_TOP + 80)
+
+    else:  # left / right — 사용하지 않음
+        return 0, 0, 0, 0, "none"
+
+    # 1:1 세이프존 클램프
+    py = max(py, SAFE_TOP + 10)
+    if py + ph > SAFE_BOTTOM - 10:
+        ph = SAFE_BOTTOM - 10 - py
+
+    return px, py, pw, ph, photo_position
+
+
+def place_content_photo(img, photo_img, text_align, text_valign, photo_position=None):
+    """콘텐츠 카드에 둥근 프레임 사진 배치."""
+    px, py, pw, ph, pos = get_photo_layout(text_align, text_valign, photo_position)
+
+    if pos == "none":
+        return img  # middle+left/right: 사진 스킵
+
+    frame = create_photo_frame(photo_img, pw, ph)
+    pad = PHOTO_SHADOW_PAD
+
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    layer.paste(frame, (px - pad, py - pad), frame)
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
+# ============================================================
+# 3D 아이콘 (커버 전용)
+# ============================================================
+def generate_3d_icon(client, icon_hint):
+    """Gemini로 3D 아이콘 생성."""
+    prompt = (
+        f"Generate a single 3D rendered glossy icon: {icon_hint}. "
+        "Style: Modern 3D rendering, glossy reflective material, subtle shadows. "
+        "Color palette: dark red, crimson, warm orange, subtle gold highlights. "
+        "The icon should be centered, taking about 60% of the image area. "
+        "Background MUST be PURE BLACK (#000000), completely solid black. "
+        "NO text, NO letters, NO words, NO numbers anywhere. "
+        "Professional quality, clean minimal 3D design."
+    )
+    try:
+        resp = client.models.generate_content(
+            model="gemini-3-pro-image-preview",
+            contents=prompt,
+            config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
+        )
+        for part in resp.candidates[0].content.parts:
+            if part.inline_data:
+                return Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
+    except Exception as e:
+        print(f"    아이콘 생성 실패: {e}")
+    return None
+
+
+def screen_blend(base, layer):
+    """스크린 블렌드."""
+    return ImageChops.invert(
+        ImageChops.multiply(ImageChops.invert(base), ImageChops.invert(layer))
+    )
+
+
+def place_icon(base, icon, center_y, size=400):
+    """3D 아이콘을 스크린 블렌드로 배치."""
+    w, h = icon.size
+    sq = min(w, h)
+    left = (w - sq) // 2
+    top = (h - sq) // 2
+    icon = icon.crop((left, top, left + sq, top + sq))
+    icon = icon.resize((size, size), Image.LANCZOS)
+
+    layer = Image.new("RGB", (W, H), (0, 0, 0))
+    ix = (W - size) // 2
+    iy = center_y - size // 2
+    layer.paste(icon, (ix, iy))
+    return screen_blend(base, layer)
+
+
+# ============================================================
+# 장식
+# ============================================================
+def draw_accent_line(draw, y, x_start=None, length=80, width=3):
+    if x_start is None:
+        x_start = PAD
+    draw.line([(x_start, y), (x_start + length, y)], fill=COLORS["accent"], width=width)
+
+
+def draw_divider(draw, y, x1=None, x2=None):
+    x1 = x1 or PAD
+    x2 = x2 or (W - PAD)
+    draw.line([(x1, y), (x2, y)], fill=COLORS["divider"], width=1)
+
+
+# ============================================================
+# 공통 요소
+# ============================================================
+PROFILE_PATH = os.path.join(os.path.dirname(__file__), "assets", "profile.jpg")
+PROFILE_NAME = "투쏠ㅣAI 에이전트"
+PROFILE_HANDLE = "@ai_tusol"
+
+
+def _load_profile_circle(size=36):
+    """프로필 이미지를 원형으로 크롭하여 반환."""
+    if not os.path.exists(PROFILE_PATH):
+        return None
+    prof = Image.open(PROFILE_PATH).convert("RGBA")
+    prof = prof.resize((size, size), Image.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse([(0, 0), (size - 1, size - 1)], fill=255)
+    result = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    result.paste(prof, (0, 0), mask)
+    return result
+
+
+def get_profile_top_y():
+    """프로필 영역 상단 Y 좌표를 반환 (텍스트 겹침 방지용)."""
+    prof_size = 36
+    return H - 48 - prof_size - int(H * 0.03)
+
+
+def draw_common(img, draw, idx, total, fonts):
+    # 인스타 프로필 스타일 브랜드 (하단)
+    prof_size = 36
+    prof_img = _load_profile_circle(prof_size)
+    brand_y = get_profile_top_y()
+    if prof_img:
+        img.paste(prof_img, (PAD, brand_y), prof_img)
+    text_x = PAD + prof_size + 10
+    name_font = fonts["brand"]
+    handle_font = fonts.get("handle", name_font)
+    draw.text((text_x, brand_y + 2), PROFILE_NAME, font=name_font, fill=(255, 255, 255))
+    draw.text((text_x, brand_y + 2 + line_h(name_font) + 1), PROFILE_HANDLE, font=handle_font, fill=COLORS["gray"])
+
+
+# ============================================================
+# 커버 카드 — 글로우 + 3D 아이콘
+# ============================================================
+def render_cover(img, card, fonts, icon=None):
+    if icon:
+        icon_cy = SAFE_TOP + 280   # 세이프존 상단 기준
+        img = place_icon(img, icon, center_y=icon_cy, size=480)
+
+    f_cat = fonts["category"]
+    f_title = fonts["title"]
+    f_sub = fonts["subtitle"]
+
+    title_sp = int(line_h(f_title) * 0.9)
+    sub_sp = int(line_h(f_sub) * 1.125)
+
+    cat_h = line_h(f_cat) + 16
+    title_clean = strip_accent(card.get("title", ""))
+    t_lines = len(title_clean.split("\n"))
+    title_h = t_lines * title_sp
+    sub_clean = strip_accent(card.get("subtitle", ""))
+    sub_h = line_h(f_sub) * max(len(sub_clean.split("\n")), 1) if sub_clean else 0
+
+    total_h = cat_h + title_h + 16 + sub_h
+    # 세이프존 하단에서 충분한 여백 두고 배치 (1:1 크롭 안쪽)
+    sy = SAFE_BOTTOM - 150 - total_h
+
+    # 하단 그라데이션 오버레이
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ov_draw = ImageDraw.Draw(overlay)
+    grad_start = sy - 150
+    for gy in range(max(0, grad_start), H):
+        alpha = min(int((gy - grad_start) / 350 * 200), 200)
+        ov_draw.line([(0, gy), (W, gy)], fill=(0, 0, 0, alpha))
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    draw = ImageDraw.Draw(img)
+
+    draw_accent_line(draw, sy - 20, length=80)
+
+    draw.text((PAD, sy), card.get("category", ""), font=f_cat, fill=COLORS["accent"])
+    y = sy + cat_h
+
+    y = wrap_and_draw(
+        draw, card.get("title", ""), PAD, y, f_title, title_sp,
+        COLORS["white"], COLORS["accent_bright"],
+    )
+    y += 16
+
+    if card.get("subtitle"):
+        wrap_and_draw(
+            draw, card["subtitle"], PAD, y, f_sub, sub_sp,
+            COLORS["gray"], COLORS["accent_bright"],
+        )
+
+    return img
+
+
+# ============================================================
+# 콘텐츠 카드 — 사진 배경
+# ============================================================
+def render_content(img, card, fonts):
+    draw = ImageDraw.Draw(img)
+
+    text_align = card.get("text_align", "left")
+    text_valign = card.get("text_valign", "middle")
+
+    f_point = fonts["point"]
+    f_hl = fonts["headline"]
+    f_body = fonts["body"]
+
+    hl_sp = int(line_h(f_hl) * 0.9)
+    body_sp = int(line_h(f_body) * 1.18)
+
+    # 포인트 라벨 위치 (정렬에 따라)
+    point_text = card.get("point", "")
+    if text_align == "right":
+        px = W - PAD - text_w(point_text, f_point)
+    else:
+        px = PAD
+    draw.text((px, SAFE_TOP + 15), point_text, font=f_point, fill=COLORS["accent"])
+
+    # 콘텐츠 높이 계산
+    hl_clean = strip_accent(card.get("headline", ""))
+    hl_lines = max(len(hl_clean.split("\n")), 1)
+    hl_h = hl_lines * hl_sp
+    accent_gap = 40
+
+    body_h = 0
+    if "body" in card:
+        body_clean = strip_accent(card["body"])
+        body_lines = len(body_clean.split("\n"))
+        body_h = body_lines * body_sp
+    elif "bullets" in card:
+        body_h = len(card["bullets"]) * (body_sp + 8)
+
+    total_h = hl_h + accent_gap + body_h
+
+    # 수직 위치 (text_valign)
+    point_area = 60  # 포인트 라벨 영역 높이
+    profile_top = get_profile_top_y()
+    bottom_margin = 80  # 프로필과 텍스트 사이 여백
+    if text_valign == "top":
+        sy = SAFE_TOP + point_area + 30
+    elif text_valign == "bottom":
+        sy = min(SAFE_BOTTOM - 60 - total_h, profile_top - bottom_margin - total_h)
+    else:  # middle
+        sy = SAFE_TOP + (SAFE_H - total_h) // 2
+
+    # 헤드라인
+    y = wrap_and_draw(
+        draw, card.get("headline", ""), PAD, sy, f_hl, hl_sp,
+        COLORS["white"], COLORS["accent_bright"], align=text_align,
+    )
+
+    # 액센트 라인 (정렬에 따라 위치 변경)
+    y += 12
+    if text_align == "right":
+        draw_accent_line(draw, y, x_start=W - PAD - 80, length=80)
+    elif text_align == "center":
+        draw_accent_line(draw, y, x_start=(W - 80) // 2, length=80)
+    else:  # left
+        draw_accent_line(draw, y, x_start=PAD, length=80)
+    y += accent_gap - 12
+
+    # 본문 또는 불릿
+    if "body" in card:
+        wrap_and_draw(
+            draw, card["body"], PAD, y, f_body, body_sp,
+            COLORS["light_gray"], COLORS["accent_bright"], align=text_align,
+        )
+    elif "bullets" in card:
+        for bullet in card["bullets"]:
+            clean_b = strip_accent(bullet)
+            bw = text_w("• " + clean_b, f_body)
+            if text_align == "center":
+                bx = W // 2 - bw // 2
+            elif text_align == "right":
+                bx = W - PAD - bw
+            else:  # left
+                bx = PAD
+            draw.text((bx, y), "•", font=f_body, fill=COLORS["accent"])
+            draw_rich_line(draw, bullet, bx + text_w("• ", f_body), y, f_body,
+                           COLORS["light_gray"], COLORS["accent_bright"])
+            y += body_sp + 8
+
+    return img
+
+
+# ============================================================
+# CTA 카드 — 사진 배경
+# ============================================================
+def render_cta(img, card, fonts):
+    draw = ImageDraw.Draw(img)
+
+    f_sum = fonts["summary"]
+    f_act = fonts["action"]
+    f_src = fonts["source"]
+
+    sum_sp = int(line_h(f_sum) * 1.2)
+    src_sp = int(line_h(f_src) * 1.35)
+
+    sum_clean = strip_accent(card.get("summary", ""))
+    sum_lines = len(sum_clean.split("\n"))
+    sum_h = sum_lines * sum_sp
+    act_h = line_h(f_act)
+    src_h = line_h(f_src) * 2
+
+    total_h = sum_h + 48 + act_h + 36 + src_h
+
+    # 세이프존 내 수직 중앙
+    sy = SAFE_TOP + (SAFE_H - total_h) // 2
+
+    draw_divider(draw, sy - 28)
+
+    y = wrap_and_draw(
+        draw, card.get("summary", ""), PAD, sy, f_sum, sum_sp,
+        COLORS["white"], COLORS["accent_bright"], align="center",
+    )
+    y += 48
+
+    draw_divider(draw, y - 16)
+    y += 20
+
+    # 액션 텍스트 가운데 정렬
+    act_text = card.get("action", "")
+    act_x = W // 2 - text_w(act_text, f_act) // 2
+    draw.text((act_x, y), act_text, font=f_act, fill=COLORS["accent"])
+    y += act_h + 36
+
+    if card.get("source"):
+        wrap_and_draw(
+            draw, f"출처: {card['source']}", PAD, y, f_src, src_sp,
+            COLORS["source_gray"], COLORS["accent_bright"], align="center",
+        )
+
+    return img
+
+
+# ============================================================
+# 카드 렌더링 메인
+# ============================================================
+def render_card(card, idx, total, fonts, assets):
+    card_type = card.get("type", "content")
+    photo = assets.get("photos", {}).get(idx)
+    use_rounded = card.get("bg_image") is not None and photo is not None
+
+    if card_type == "cover":
+        if use_rounded:
+            # bg_image: 둥근 모서리 이미지 + 글로우 배경
+            img = create_glow_bg(idx)
+            img, _ = place_rounded_photo(img, photo)
+        elif photo:
+            img = apply_dark_overlay(photo.copy(), opacity=155)
+        else:
+            img = create_glow_bg(idx)
+            streak_y = 300 + (idx * 137) % 500
+            img = add_light_streak(img, streak_y, intensity=45)
+        icon = assets.get("icons", {}).get(idx)
+        img = render_cover(img, card, fonts, icon)
+    else:
+        if use_rounded:
+            # bg_image: 둥근 모서리 이미지 + 글로우 배경
+            img = create_glow_bg(idx)
+            img, _ = place_rounded_photo(img, photo)
+        elif photo:
+            img = apply_dark_overlay(photo.copy(), opacity=155)
+        else:
+            img = create_glow_bg(idx)
+
+        # 콘텐츠 사진 프레임 배치
+        content_photo = assets.get("content_photos", {}).get(idx)
+        if content_photo:
+            if card_type == "content":
+                ta = card.get("text_align", "left")
+                tv = card.get("text_valign", "middle")
+            else:
+                ta, tv = "center", "middle"
+            pp = card.get("photo_position")
+            img = place_content_photo(img, content_photo, ta, tv, pp)
+
+        if card_type == "content":
+            img = render_content(img, card, fonts)
+        elif card_type == "cta":
+            img = render_cta(img, card, fonts)
+
+    # 공통 요소 (최종 이미지 위에)
+    draw = ImageDraw.Draw(img)
+    draw_common(img, draw, idx, total, fonts)
+
+    return img
+
+
+# ============================================================
+# 메인
+# ============================================================
+def load_local_image(path):
+    """로컬 이미지 파일을 배경 크기로 로드."""
+    try:
+        img = Image.open(path).convert("RGB")
+        # 4:5 비율 크롭 후 리사이즈
+        src_w, src_h = img.size
+        target_ratio = W / H
+        src_ratio = src_w / src_h
+        if src_ratio > target_ratio:
+            new_w = int(src_h * target_ratio)
+            left = (src_w - new_w) // 2
+            img = img.crop((left, 0, left + new_w, src_h))
+        elif src_ratio < target_ratio:
+            new_h = int(src_w / target_ratio)
+            top = (src_h - new_h) // 2
+            img = img.crop((0, top, src_w, top + new_h))
+        return img.resize((W, H), Image.LANCZOS)
+    except Exception as e:
+        print(f"    로컬 이미지 로드 실패 ({path}): {e}")
+        return None
+
+
+def load_photo_image(path):
+    """콘텐츠 사진 프레임용 이미지 로드 (리사이즈 없이)."""
+    try:
+        return Image.open(path).convert("RGB")
+    except Exception as e:
+        print(f"    사진 로드 실패 ({path}): {e}")
+        return None
+
+
+def main():
+    parser = argparse.ArgumentParser(description="카드뉴스 PNG 생성기 v4")
+    parser.add_argument("--input", required=True, help="카드 데이터 JSON 파일 경로")
+    parser.add_argument("--output-dir", help="출력 폴더 (미지정 시 자동 생성)")
+    args = parser.parse_args()
+
+    load_dotenv()
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        print("Error: GEMINI_API_KEY가 .env 파일에 없습니다.")
+        sys.exit(1)
+
+    client = genai.Client(api_key=api_key)
+
+    with open(args.input, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    # 출력 폴더
+    if args.output_dir:
+        out_dir = args.output_dir
+    else:
+        today = date.today().isoformat()
+        out_dir = os.path.join("output", f"{today}-Cardnews")
+        if os.path.exists(out_dir):
+            i = 2
+            while os.path.exists(f"{out_dir}({i})"):
+                i += 1
+            out_dir = f"{out_dir}({i})"
+
+    os.makedirs(out_dir, exist_ok=True)
+
+    fonts = load_fonts()
+    cards = data["cards"]
+
+    # 에셋 생성
+    assets = {"icons": {}, "photos": {}, "content_photos": {}}
+
+    # JSON 파일 기준 상대경로 해석용
+    json_dir = os.path.dirname(os.path.abspath(args.input))
+
+    for i, card in enumerate(cards):
+        card_type = card.get("type", "content")
+
+        # 콘텐츠 사진 프레임 (photo / photo_hint)
+        if card.get("photo"):
+            img_path = card["photo"]
+            if not os.path.isabs(img_path):
+                img_path = os.path.join(json_dir, img_path)
+            print(f"콘텐츠 사진 로드 중 (카드 {i + 1}): {img_path}")
+            p_img = load_photo_image(img_path)
+            if p_img:
+                assets["content_photos"][i] = p_img
+                print("  → 완료")
+            else:
+                print("  → 실패")
+        elif card.get("photo_hint") and card_type != "cover":
+            print(f"콘텐츠 사진 생성 중 (카드 {i + 1}): {card['photo_hint']}")
+            p_img = generate_content_photo(client, card["photo_hint"])
+            if p_img:
+                assets["content_photos"][i] = p_img
+                print("  → 완료")
+            else:
+                print("  → 실패")
+
+        # bg_image 필드: 로컬 이미지 우선 사용
+        if card.get("bg_image"):
+            img_path = card["bg_image"]
+            if not os.path.isabs(img_path):
+                img_path = os.path.join(json_dir, img_path)
+            print(f"로컬 이미지 로드 중 (카드 {i + 1}): {img_path}")
+            local_img = load_local_image(img_path)
+            if local_img:
+                if card_type == "cover":
+                    assets["photos"][i] = local_img
+                else:
+                    assets["photos"][i] = local_img
+                print("  → 완료")
+            else:
+                print("  → 실패 (폴백)")
+        elif card_type == "cover" and card.get("icon_hint"):
+            print(f"3D 아이콘 생성 중 (카드 {i + 1})...")
+            icon = generate_3d_icon(client, card["icon_hint"])
+            if icon:
+                assets["icons"][i] = icon
+                print("  → 완료")
+            else:
+                print("  → 실패")
+        elif card_type != "cover" and card.get("bg_hint"):
+            print(f"사진 배경 생성 중 (카드 {i + 1})...")
+            photo = generate_photo_bg(client, card["bg_hint"])
+            if photo:
+                assets["photos"][i] = photo
+                print("  → 완료")
+            else:
+                print("  → 실패 (글로우 폴백)")
+
+    # 카드 렌더링
+    for i, card in enumerate(cards):
+        print(f"카드 {i + 1}/{len(cards)} 렌더링 중...")
+        img = render_card(card, i, len(cards), fonts, assets)
+        filepath = os.path.join(out_dir, f"{i + 1:02d}.png")
+        img.save(filepath, "PNG")
+        print(f"  → {filepath}")
+
+    print(f"\n완료! {len(cards)}장의 카드뉴스가 생성되었습니다.")
+    print(f"출력 폴더: {out_dir}")
+
+
+if __name__ == "__main__":
+    main()

@@ -11,10 +11,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```
 260302 research Agent/
 ├── youtube_summarizer.py             ← Gemini API 기반 채널 체크 & 영상 요약 스크립트
+├── cardnews_generator.py             ← Gemini 배경 이미지 + Pillow 텍스트 합성 → PNG 생성
 ├── youtube-channels.md               ← 모니터링할 유튜브 채널 목록
 ├── .env                              ← GEMINI_API_KEY 등 환경변수
 ├── CLAUDE.md
-├── output/                           ← 날짜별 결과물 저장 (Ne/Th/Re 분리)
+├── output/                           ← 날짜별 결과물 저장 (Ne/Th/Re/Cardnews 분리)
 └── .claude/
     ├── agents/
     │   └── youtube-researcher.md     ← 리서치 서브에이전트 (youtube_summarizer.py 호출)
@@ -24,9 +25,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     │   ├── newsletter/
     │   │   ├── SKILL.md              ← 뉴스레터 작성 스킬
     │   │   └── example.md            ← 뉴스레터 형식 예시
-    │   └── thread/
-    │       ├── SKILL.md              ← 쓰레드 작성 스킬
-    │       └── example.md            ← 쓰레드 형식 예시
+    │   ├── thread/
+    │   │   ├── SKILL.md              ← 쓰레드 작성 스킬
+    │   │   └── example.md            ← 쓰레드 형식 예시
+    │   └── cardnews/
+    │       ├── SKILL.md              ← 카드뉴스 PNG 생성 스킬
+    │       └── example.md            ← 카드뉴스 JSON 구조 + 예시
     ├── settings.json
     └── settings.local.json
 ```
@@ -64,10 +68,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # 개별 스킬 실행
 /newsletter [주제]        # 뉴스레터만 작성
 /thread [주제]            # 쓰레드만 작성
+/cardnews [주제]          # 텍스트 기반 카드뉴스 작성
+/cardnews [유튜브 링크]   # 영상 요약 → 카드뉴스 작성
 
 # 스크립트 직접 실행
 python youtube_summarizer.py --check                    # 전체 채널 최신 영상 확인
 python youtube_summarizer.py --summarize <URL> [URL...]  # 영상 요약
+python cardnews_generator.py --input <JSON파일>           # 카드뉴스 PNG 생성
 
 # 채널 관리
 # youtube-channels.md 파일을 직접 편집하여 채널 추가/제거
@@ -89,11 +96,20 @@ python youtube_summarizer.py --summarize <URL> [URL...]  # 영상 요약
 - **/thread 스킬**: 리서치 결과를 X 알고리즘 친화적 쓰레드 형식으로 가공
   - `SKILL.md` — 작성 규칙 + X 알고리즘 최적화 규칙 + 페르소나/톤 정의
   - `example.md` — 기본 구조 템플릿 + 실제 예시 3개
+- **cardnews_generator.py**: Gemini API(gemini-3-pro-image-preview) + Pillow 기반 카드뉴스 PNG 생성기
+  - `generate_background()` — Gemini로 미니멀 텍스처 배경 이미지 생성
+  - `render_card()` — Pillow로 배경 위에 텍스트 합성하여 1080x1350 PNG 출력
+  - `{accent}텍스트{/accent}` 마크업 → 골드(#f59e0b) 강조 렌더링
+- **/cardnews 스킬**: 리서치 결과를 인스타그램 캐러셀 카드뉴스 PNG로 가공
+  - `SKILL.md` — 작성 규칙 + 디자인 스펙 + 카드 구조 정의
+  - `example.md` — JSON 카드 데이터 구조 + 실제 예시
+  - 독립 실행 전용 (`/marketing` 파이프라인에 포함되지 않음)
 
 ## Notes
 
 - 모든 출력물은 한국어로 작성된다.
 - 결과물은 `output/YYYY-MM-DD-Ne.md`, `YYYY-MM-DD-Th.md`, `YYYY-MM-DD-Re.md`로 분리 저장된다.
+- 카드뉴스 결과물은 `output/YYYY-MM-DD-Cardnews/01.png, 02.png, ...`로 저장된다.
 - 같은 날 2회 이상 실행 시 `YYYY-MM-DD(2)-Ne.md` 식으로 번호를 붙인다.
 - 채널 추가 시 `youtube-channels.md`의 테이블 형식을 따른다.
 - `.env` 파일에 `GEMINI_API_KEY`가 필요하다.
