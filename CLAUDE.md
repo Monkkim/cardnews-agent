@@ -15,6 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ├── youtube-channels.md               ← 모니터링할 유튜브 채널 목록
 ├── .env                              ← GEMINI_API_KEY 등 환경변수
 ├── CLAUDE.md
+├── fonts/NotoSansKR-Variable.ttf     ← 카드뉴스용 가변 폰트
+├── assets/profile.jpg                ← 인스타 프로필 이미지
 ├── output/                           ← 날짜별 결과물 저장 (Ne/Th/Re/Cardnews 분리)
 └── .claude/
     ├── agents/
@@ -97,13 +99,27 @@ python cardnews_generator.py --input <JSON파일>           # 카드뉴스 PNG �
   - `SKILL.md` — 작성 규칙 + X 알고리즘 최적화 규칙 + 페르소나/톤 정의
   - `example.md` — 기본 구조 템플릿 + 실제 예시 3개
 - **cardnews_generator.py**: Gemini API(gemini-3-pro-image-preview) + Pillow 기반 카드뉴스 PNG 생성기
-  - `generate_background()` — Gemini로 미니멀 텍스처 배경 이미지 생성
-  - `render_card()` — Pillow로 배경 위에 텍스트 합성하여 1080x1350 PNG 출력
-  - `{accent}텍스트{/accent}` 마크업 → 골드(#f59e0b) 강조 렌더링
+  - `create_glow_bg()` — 다크 배경 + 레드 라디얼 글로우 생성
+  - `generate_photo_bg()` — Gemini로 시네마틱 사진 배경 생성
+  - `render_card()` — 카드 타입별 분기 (cover/content/cta)
+  - `render_content()` → `(img, text_end_y, headline_start_y)` 반환
+  - `place_placeholder_frame()` — 빈 사진 프레임 배치 (930x480px 고정, 가운데 정렬)
+    - `text_valign="top"`: 본문 아래 배치 (text_end_y + 30px gap)
+    - `text_valign="bottom"`: 헤드라인 위 배치 (headline_start_y - 30px gap)
+  - `create_photo_frame()` — 둥근 모서리 + 드롭 쉐도우 사진 프레임
+  - `{accent}텍스트{/accent}` 마크업 → 레드(#BE2323 / #E64137) 강조 렌더링
+  - 1:1 세이프존 (Y: 135~1215px) — YouTube/LinkedIn 크롭 대응
 - **/cardnews 스킬**: 리서치 결과를 인스타그램 캐러셀 카드뉴스 PNG로 가공
   - `SKILL.md` — 작성 규칙 + 디자인 스펙 + 카드 구조 정의
   - `example.md` — JSON 카드 데이터 구조 + 실제 예시
   - 독립 실행 전용 (`/marketing` 파이프라인에 포함되지 않음)
+
+## Dependencies
+
+- `google-genai` — Gemini API 클라이언트 (영상 요약 + 이미지 생성)
+- `python-dotenv` — .env 환경변수 로드
+- `requests` — YouTube 채널 페이지 HTML 파싱
+- `Pillow` — 카드뉴스 이미지 생성/합성 (가변 폰트 지원 필요)
 
 ## Notes
 

@@ -442,6 +442,56 @@ def place_content_photo(img, photo_img, text_align, text_valign, photo_position=
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
+def place_placeholder_frame(img, text_end_y, text_valign="top", headline_start_y=None):
+    """텍스트 위치 기반 빈 라운드 프레임 배치 (캔바에서 이미지 넣을 자리).
+    - text_valign="top": 본문 아래에 프레임 배치 (text_end_y + gap)
+    - text_valign="bottom": 헤드라인 위에 프레임 배치 (headline_start_y - gap - ph)
+    """
+    gap = 30  # 텍스트와 프레임 사이 간격
+
+    pw = 930   # 고정 너비
+    ph = 480   # 고정 높이
+    px = (W - pw) // 2  # 가운데 정렬
+
+    if text_valign == "bottom" and headline_start_y is not None:
+        # 텍스트가 아래에 있을 때: 헤드라인 위에 프레임 배치
+        py = headline_start_y - gap - ph
+    else:
+        # 텍스트가 위에 있을 때: 본문 아래에 프레임 배치
+        py = text_end_y + gap
+
+    # 세이프존 클램프
+    py = max(py, SAFE_TOP + 10)
+    if py + ph > SAFE_BOTTOM - 10:
+        ph = SAFE_BOTTOM - 10 - py
+
+    if ph < 80:
+        return img  # 공간 부족하면 스킵
+
+    radius = PHOTO_RADIUS
+    pad = PHOTO_SHADOW_PAD
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    # 드롭 쉐도우
+    shadow = Image.new("RGBA", (pw + pad * 2, ph + pad * 2), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        [(pad + PHOTO_SHADOW_OFFSET, pad + PHOTO_SHADOW_OFFSET),
+         (pad + PHOTO_SHADOW_OFFSET + pw - 1, pad + PHOTO_SHADOW_OFFSET + ph - 1)],
+        radius=radius, fill=(0, 0, 0, PHOTO_SHADOW_ALPHA),
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=PHOTO_SHADOW_BLUR))
+    layer.paste(shadow, (px - pad, py - pad), shadow)
+
+    # 빈 프레임 (반투명 어두운 채움 + 밝은 테두리)
+    d.rounded_rectangle(
+        [(px, py), (px + pw - 1, py + ph - 1)],
+        radius=radius, fill=(20, 12, 12, 100), outline=(255, 255, 255, 50), width=2,
+    )
+
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
 # ============================================================
 # 3D 아이콘 (커버 전용)
 # ============================================================
@@ -674,7 +724,7 @@ def render_content(img, card, fonts):
 
     # 본문 또는 불릿
     if "body" in card:
-        wrap_and_draw(
+        y = wrap_and_draw(
             draw, card["body"], PAD, y, f_body, body_sp,
             COLORS["light_gray"], COLORS["accent_bright"], align=text_align,
         )
@@ -693,7 +743,7 @@ def render_content(img, card, fonts):
                            COLORS["light_gray"], COLORS["accent_bright"])
             y += body_sp + 8
 
-    return img
+    return img, y, sy  # y = 텍스트 끝 좌표, sy = 헤드라인 시작 좌표
 
 
 # ============================================================
@@ -789,7 +839,11 @@ def render_card(card, idx, total, fonts, assets):
             img = place_content_photo(img, content_photo, ta, tv, pp)
 
         if card_type == "content":
-            img = render_content(img, card, fonts)
+            img, text_end_y, headline_start_y = render_content(img, card, fonts)
+            # photo_hint만 있고 실제 사진 없으면 빈 프레임 배치
+            if card.get("photo_hint") and not content_photo:
+                text_valign = card.get("text_valign", "middle")
+                img = place_placeholder_frame(img, text_end_y, text_valign, headline_start_y)
         elif card_type == "cta":
             img = render_cta(img, card, fonts)
 
@@ -890,6 +944,10 @@ def main():
             else:
                 print("  → 실패")
         elif card.get("photo_hint") and card_type != "cover":
+            # photo_hint는 빈 프레임으로 대체 (렌더링 시 처리)
+            print(f"빈 프레임 예약 (카드 {i + 1}): {card['photo_hint']}")
+            continue
+            # 아래 Gemini 생성 코드 스킵
             print(f"콘텐츠 사진 생성 중 (카드 {i + 1}): {card['photo_hint']}")
             p_img = generate_content_photo(client, card["photo_hint"])
             if p_img:

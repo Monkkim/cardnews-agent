@@ -1,0 +1,15 @@
+{
+  "title": "테스트",
+  "theme": "AI 비즈니스",
+  "cards": [
+    {
+      "type": "content",
+      "point": "POINT 02",
+      "headline": "5단계 레이어로 쌓는다고 합니다",
+      "text_align": "right",
+      "text_valign": "middle",
+      "body": "Context → Data → Intelligence\n→ Automate → Build\n이 순서대로 {accent}비즈니스 데이터를 쌓으면{/accent}\nAI가 알아서 실행하는 구조라고 해요\n도구보다 데이터 설계가 먼저라는 게 포인트입니다",
+      "photo_hint": "abstract layered data architecture visualization, glowing holographic layers, dark background"
+    }
+  ]
+}

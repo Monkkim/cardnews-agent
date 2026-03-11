@@ -1,0 +1,92 @@
+{
+  "title": "AI 에이전트, 클라우드에서 24시간 일한다",
+  "theme": "AI 클라우드 자동화",
+  "cards": [
+    {
+      "type": "cover",
+      "category": "AI 자동화",
+      "title": "AI 에이전트,\n{accent}클라우드{/accent}에서\n24시간 일한다",
+      "subtitle": "내 컴퓨터 꺼도 AI가 알아서 돌아가는 시스템을 만들 수 있다고 합니다",
+      "icon_hint": "glowing cloud server with AI brain connected to workflow arrows"
+    },
+    {
+      "type": "content",
+      "point": "01",
+      "headline": "로컬을 벗어나야 진짜다",
+      "text_align": "left",
+      "text_valign": "top",
+      "body": "AI 에이전트를 내 컴퓨터에서만 돌리면\n컴퓨터 끄는 순간 멈춰버리잖아요\n{accent}클라우드에 올리면{/accent} 24시간 365일\n자동으로 돌아간다고 합니다\n진짜 자동화는 여기서부터 시작이라고 해요",
+      "photo_hint": "cloud server infrastructure with glowing connections on dark background"
+    },
+    {
+      "type": "content",
+      "point": "02",
+      "headline": "Modal이라는 무기가 있다",
+      "text_align": "right",
+      "text_valign": "middle",
+      "body": "{accent}Modal{/accent}이라는 서버리스 플랫폼을 쓰면\n서버 관리 없이 에이전트를 배포할 수 있다고 해요\n쓴 만큼만 비용이 나가고\n콜드 스타트도 매우 빠르다고 합니다\n비용 걱정 없이 시작할 수 있는 거죠"
+    },
+    {
+      "type": "content",
+      "point": "03",
+      "headline": "자연어로 명령하면 끝이다",
+      "text_align": "left",
+      "text_valign": "top",
+      "body": "복잡한 API를 설계할 필요가 없다고 해요\n에이전트에게 {accent}\"이메일 보내줘\"{/accent} 같은\n자연어를 전달하면 의도를 해석하고\n알아서 작업을 수행한다고 합니다\n코딩 몰라도 자동화가 가능해지는 거예요",
+      "photo_hint": "chat interface sending natural language commands to AI system"
+    },
+    {
+      "type": "content",
+      "point": "04",
+      "headline": "n8n과 AI를 결합한다",
+      "text_align": "left",
+      "text_valign": "bottom",
+      "body": "n8n이나 Make.com 같은 노코드 도구의\n워크플로우와 AI 에이전트를 결합하는\n{accent}하이브리드 방식{/accent}이 핵심이라고 해요\n정해진 흐름은 자동화 도구가 처리하고\n판단이 필요한 건 AI가 맡는 구조입니다",
+      "photo_hint": "n8n workflow automation dashboard with AI nodes connected on dark screen"
+    },
+    {
+      "type": "content",
+      "point": "05",
+      "headline": "AI의 생각이 보인다",
+      "text_align": "right",
+      "text_valign": "top",
+      "body": "에이전트가 작업하는 각 단계의\n{accent}사고 과정을 Slack에서 실시간{/accent}으로\n스트리밍해서 볼 수 있다고 해요\n뭘 하고 있는지 투명하게 보이니까\n디버깅도 훨씬 쉬워진다고 합니다",
+      "photo_hint": "Slack messaging interface showing AI agent thought process streaming"
+    },
+    {
+      "type": "content",
+      "point": "06",
+      "headline": "Claude Code로 배포한다",
+      "text_align": "left",
+      "text_valign": "middle",
+      "body": "비개발자도 {accent}Claude Code{/accent}에\n자연어로 지시하는 것만으로\n클라우드 서버에 에이전트를 배포할 수 있다고 해요\n프레임워크가 알아서 세팅해주니까\n인프라 지식 없이도 가능하다고 합니다"
+    },
+    {
+      "type": "content",
+      "point": "07",
+      "headline": "비용은 쓴 만큼만 낸다",
+      "text_align": "left",
+      "text_valign": "top",
+      "body": "서버리스 환경이라\n{accent}요청이 없으면 비용도 0원{/accent}이라고 해요\n필요한 순간에만 실행되고\n작업 끝나면 알아서 꺼지는 구조입니다\n높은 가용성과 낮은 비용을 동시에 잡은 거죠",
+      "photo_hint": "minimal cost chart showing pay-per-use pricing model on dark screen"
+    },
+    {
+      "type": "content",
+      "headline": "핵심 정리",
+      "text_align": "left",
+      "text_valign": "middle",
+      "bullets": [
+        "{accent}Modal{/accent} 서버리스로 24시간 에이전트 배포",
+        "자연어 명령 → AI가 해석 → 자동 실행",
+        "n8n + AI = {accent}하이브리드 자동화{/accent}",
+        "Slack으로 에이전트 사고 과정 실시간 모니터링"
+      ]
+    },
+    {
+      "type": "cta",
+      "summary": "AI 에이전트를 내 컴퓨터에서만 돌리고 계셨나요?\n클라우드에 올리면 24시간 일하는\n진짜 자동화가 시작됩니다.",
+      "action": "저장하고 나중에 다시 보세요!",
+      "source": "AI Agents in the Cloud (YouTube)"
+    }
+  ]
+}

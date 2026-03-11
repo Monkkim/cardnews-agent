@@ -1,0 +1,78 @@
+{
+  "cards": [
+    {
+      "type": "cover",
+      "category": "AI 개발 도구",
+      "title": "AI가 알아서\n일하는 시대",
+      "subtitle": "클로드 코드의 /loop과 예약 작업으로 반복 업무를 자동화하세요",
+      "bg_image": "C:\\Users\\김종솔\\Pictures\\Screenshots\\스크린샷 2026-03-08 164340.png",
+      "icon_hint": "glowing loop arrows with clock timer"
+    },
+    {
+      "type": "content",
+      "point": "01",
+      "headline": "/loop이 뭔가요?",
+      "body": "클로드 코드에 새로 추가된 명령어로\n자연어로 반복 작업을 설정할 수 있어요\n예를 들어 {accent}\"5분마다 배포 상태 확인해줘\"{/accent}\n이렇게 말하면 알아서 반복 실행합니다\n현재 세션에서 {accent}최대 3일간{/accent} 작동해요",
+      "photo_hint": "terminal screen showing loop command",
+      "text_valign": "top",
+      "photo_position": "bottom"
+    },
+    {
+      "type": "content",
+      "point": "02",
+      "headline": "Scheduled Tasks는 다르다",
+      "body": "/loop은 세션 종속이라 터미널 끄면 끝이에요\n반면 {accent}Scheduled Tasks{/accent}는\n디스크에 저장되어 매일/매주 장기 반복에 적합합니다\n자연어 명령이 내부적으로\n{accent}Cron 형식으로 자동 변환{/accent}되어 관리돼요",
+      "photo_hint": "calendar with scheduled tasks icons",
+      "text_valign": "top",
+      "photo_position": "bottom"
+    },
+    {
+      "type": "content",
+      "point": "03",
+      "headline": "Cron 몰라도 된다",
+      "body": "복잡한 Cron 문법을 배울 필요가 없어요\n{accent}\"매일 아침 9시에 메일 확인해줘\"{/accent}\n이렇게 자연어로 말하면\n클로드가 알아서 Cron으로 변환합니다\nCronList, CronDelete로 관리도 간편해요",
+      "photo_hint": "cron syntax converted from natural language",
+      "text_valign": "top",
+      "photo_position": "bottom"
+    },
+    {
+      "type": "content",
+      "point": "04",
+      "headline": "실전 활용 꿀팁",
+      "body": "이런 업무들을 AI에게 맡겨보세요\n{accent}· 긴급 메일이 오면 알림 받기{/accent}\n{accent}· 배포 상태 5분마다 폴링{/accent}\n{accent}· 서버 로그에서 에러 감시{/accent}\n개발 중 번거로운 잔업들을\nAI 비서에게 위임할 수 있습니다",
+      "photo_hint": "checklist with automation icons",
+      "text_valign": "top",
+      "photo_position": "bottom"
+    },
+    {
+      "type": "content",
+      "point": "05",
+      "headline": "코딩 도구를 넘어 비서로",
+      "body": "AI가 코드만 짜주는 시대는 지났어요\n이제는 스스로 {accent}상태를 모니터링{/accent}하고\n{accent}보고까지 해주는 자율형 비서{/accent}로\n진화하고 있습니다\n개발자는 비즈니스 로직에만 집중하세요",
+      "photo_hint": "AI assistant robot monitoring screens",
+      "text_valign": "top",
+      "photo_position": "bottom"
+    },
+    {
+      "type": "content",
+      "point": "06",
+      "headline": "알아두면 좋은 제한사항",
+      "body": "/loop은 {accent}터미널 세션 종료 시 중단{/accent}돼요\n오프라인에서 놓친 작업의\n캐치업 기능은 아직 지원되지 않습니다\n장기 반복이 필요하면\n{accent}Scheduled Tasks를 사용{/accent}하세요",
+      "photo_hint": "warning sign with terminal window",
+      "text_valign": "top",
+      "photo_position": "bottom"
+    },
+    {
+      "type": "content",
+      "headline": "핵심 정리",
+      "body": "· {accent}/loop{/accent}: 세션 내 단기 반복 (최대 3일)\n· {accent}Scheduled Tasks{/accent}: 장기 반복 (디스크 저장)\n· 자연어 → Cron 자동 변환\n· AI가 모니터링·보고하는 자율형 비서 시대",
+      "text_valign": "middle"
+    },
+    {
+      "type": "cta",
+      "heading": "반복 업무, 아직도 직접 하고 계신가요?\nAI 비서에게 맡기고\n진짜 중요한 일에 집중하세요.",
+      "cta_text": "더 알고 싶다면 댓글이나 DM주세요",
+      "source": "출처: Claude Code /loop & Scheduled Tasks (YouTube)"
+    }
+  ]
+}

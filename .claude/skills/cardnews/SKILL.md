@@ -127,7 +127,9 @@ disable-model-invocation: true
   - `photo`: 로컬 이미지 경로 (사용자 제공)
   - `photo_hint`: Gemini 생성용 영문 프롬프트 (photo 미지정 시 사용)
   - `photo_position`: auto/top/bottom/left/right (기본: auto — 텍스트 반대편)
-  - 텍스트 top/bottom → 사진은 반대편 **넓게 중앙** 배치 (78% 너비)
+  - 프레임 크기: **930x480px 고정**, 가운데 정렬
+  - 텍스트 top → 사진은 **본문 아래** 배치 (본문 마지막 줄 + 30px gap)
+  - 텍스트 bottom → 사진은 **헤드라인 위** 배치 (헤드라인 시작 Y - 30px gap)
   - 텍스트 middle+left/right → **사진 없음** (텍스트만 표시)
 - 인스타 프로필 (하단 좌측)
 - `text_valign: "bottom"` 사용 시 본문이 프로필 영역과 겹치지 않도록 자동 조정됨
