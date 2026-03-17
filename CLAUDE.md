@@ -12,6 +12,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 260302 research Agent/
 ├── youtube_summarizer.py             ← Gemini API 기반 채널 체크 & 영상 요약 스크립트
 ├── cardnews_generator.py             ← Gemini 배경 이미지 + Pillow 텍스트 합성 → PNG 생성
+├── threads_poster.py                 ← Threads API 쓰레드 게시 스크립트
+├── threads_token_manager.py          ← Threads 장기 토큰 교환/갱신 관리
+├── refresh_threads_token.bat         ← Windows Task Scheduler용 토큰 갱신 배치
 ├── youtube-channels.md               ← 모니터링할 유튜브 채널 목록
 ├── .env                              ← GEMINI_API_KEY 등 환경변수
 ├── CLAUDE.md
@@ -30,9 +33,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     │   ├── thread/
     │   │   ├── SKILL.md              ← 쓰레드 작성 스킬
     │   │   └── example.md            ← 쓰레드 형식 예시
-    │   └── cardnews/
-    │       ├── SKILL.md              ← 카드뉴스 PNG 생성 스킬
-    │       └── example.md            ← 카드뉴스 JSON 구조 + 예시
+    │   ├── cardnews/
+    │   │   ├── SKILL.md              ← 카드뉴스 PNG 생성 스킬
+    │   │   └── example.md            ← 카드뉴스 JSON 구조 + 예시
+    │   └── post-th/
+    │       └── SKILL.md              ← Threads 게시 스킬
     ├── settings.json
     └── settings.local.json
 ```
@@ -72,11 +77,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 /thread [주제]            # 쓰레드만 작성
 /cardnews [주제]          # 텍스트 기반 카드뉴스 작성
 /cardnews [유튜브 링크]   # 영상 요약 → 카드뉴스 작성
+/post-th                 # 최근 Th.md를 Threads에 게시 (검수 후)
+/post-th [날짜]           # 해당 날짜의 Th.md 게시
+/post-th [파일경로]        # 지정 파일 게시
 
 # 스크립트 직접 실행
 python youtube_summarizer.py --check                    # 전체 채널 최신 영상 확인
 python youtube_summarizer.py --summarize <URL> [URL...]  # 영상 요약
 python cardnews_generator.py --input <JSON파일>           # 카드뉴스 PNG 생성
+python threads_poster.py --parse <Th.md>                  # 쓰레드 미리보기
+python threads_poster.py --post <Th.md>                   # 쓰레드 Threads 게시
+
+# 토큰 관리
+python threads_token_manager.py --exchange               # 단기→장기 토큰 교환 (최초 1회)
+python threads_token_manager.py --refresh                # 장기 토큰 갱신 (50일마다)
+python threads_token_manager.py --status                 # 토큰 상태 확인
 
 # 채널 관리
 # youtube-channels.md 파일을 직접 편집하여 채널 추가/제거
@@ -106,12 +121,29 @@ python cardnews_generator.py --input <JSON파일>           # 카드뉴스 PNG �
   - `place_placeholder_frame()` — 빈 사진 프레임 배치 (930x480px 고정, 가운데 정렬)
     - `text_valign="top"`: 본문 아래 배치 (text_end_y + 30px gap)
     - `text_valign="bottom"`: 헤드라인 위 배치 (headline_start_y - 30px gap)
+  - `render_quote_widget()` — 글래스모피즘 소셜 미디어 인용 위젯 (트위터/쓰레드 스타일)
+    - 원형 프로필 + 유저네임 + 인증배지 + 인용 텍스트
+    - `place_quote_widget()` — 인용 위젯을 텍스트 반대편에 자동 배치
   - `create_photo_frame()` — 둥근 모서리 + 드롭 쉐도우 사진 프레임
   - `{accent}텍스트{/accent}` 마크업 → 레드(#BE2323 / #E64137) 강조 렌더링
   - 1:1 세이프존 (Y: 135~1215px) — YouTube/LinkedIn 크롭 대응
 - **/cardnews 스킬**: 리서치 결과를 인스타그램 캐러셀 카드뉴스 PNG로 가공
   - `SKILL.md` — 작성 규칙 + 디자인 스펙 + 카드 구조 정의
   - `example.md` — JSON 카드 데이터 구조 + 실제 예시
+  - 독립 실행 전용 (`/marketing` 파이프라인에 포함되지 않음)
+- **threads_poster.py**: Threads API 기반 쓰레드 게시 스크립트
+  - `parse_thread_md()` — Th.md 파일을 포스트 단위로 파싱 (번호/마크다운 제거)
+  - `post_thread()` — 첫 포스트 독립 게시 → 나머지 포스트 reply 체인 게시
+  - `save_post_log()` — 게시 결과를 Th-posted.json으로 저장
+  - `check_token_expiry()` — 게시 전 토큰 만료 임박 경고 (7일 이내)
+  - 게시 전 필수 미리보기 (`--parse`) + 사용자 확인
+- **threads_token_manager.py**: Threads 장기 실행 액세스 토큰 관리
+  - `exchange_token()` — 단기 토큰(1시간) → 장기 토큰(60일) 교환
+  - `refresh_token()` — 장기 토큰 갱신 (50일 주기, Task Scheduler 연동)
+  - `update_env_token()` — .env 파일의 토큰 값 자동 교체
+  - 토큰 메타데이터 `.threads_token.json`에 저장 (만료일, 갱신 이력)
+- **/post-th 스킬**: Th.md 파일을 Threads 플랫폼에 게시
+  - `SKILL.md` — 파일 탐색 + 미리보기 + 게시 오케스트레이션
   - 독립 실행 전용 (`/marketing` 파이프라인에 포함되지 않음)
 
 ## Dependencies
@@ -129,3 +161,5 @@ python cardnews_generator.py --input <JSON파일>           # 카드뉴스 PNG �
 - 같은 날 2회 이상 실행 시 `YYYY-MM-DD(2)-Ne.md` 식으로 번호를 붙인다.
 - 채널 추가 시 `youtube-channels.md`의 테이블 형식을 따른다.
 - `.env` 파일에 `GEMINI_API_KEY`가 필요하다.
+- `.env` 파일에 `THREADS_ACCESS_TOKEN`, `THREADS_USER_ID`, `THREADS_APP_SECRET`가 필요하다 (Threads 게시/토큰 관리).
+- Threads 토큰은 60일마다 만료 — `refresh_threads_token.bat`을 Task Scheduler에 등록하여 50일 주기로 자동 갱신.

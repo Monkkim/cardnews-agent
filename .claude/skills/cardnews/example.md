@@ -64,6 +64,7 @@
 | photo | △ | 사진 프레임용 로컬 이미지 경로 (절대경로 권장). 둥근 모서리 + 드롭 쉐도우 프레임으로 빈 공간에 배치. |
 | photo_hint | △ | Gemini 사진 생성 프롬프트 (영문). `photo` 미지정 시 자동 생성. |
 | photo_position | △ | 사진 위치: `"auto"` (기본), `"top"`, `"bottom"`, `"left"`, `"right"` |
+| quote | △ | 소셜 미디어 인용 위젯 (글래스모피즘 스타일). 아래 `quote 인용 위젯` 섹션 참고. |
 
 ### cta (마무리/CTA 카드)
 | 필드 | 필수 | 설명 |
@@ -129,6 +130,45 @@
 - `photo_hint`는 영문으로 작성. 간결하고 구체적인 장면 묘사 권장
 - CTA 카드에도 사진 프레임 사용 가능 (photo_position 기본값: "top")
 
+## 인용 위젯 (quote)
+
+콘텐츠 카드에 트위터/쓰레드 스타일의 소셜 미디어 인용 게시물을 글래스모피즘 카드로 배치한다.
+`photo_hint` 대신 사용하며, 원본 발언자의 게시물을 시각적으로 강조할 때 활용한다.
+
+### quote 필드 구조
+```json
+{
+  "quote": {
+    "name": "hormozi",
+    "handle": "@hormozi",
+    "text": "Like it or not, some people are just built for war.",
+    "verified": true,
+    "profile_image": "D:/photos/hormozi.jpg"
+  }
+}
+```
+
+| 서브필드 | 필수 | 설명 |
+|---------|------|------|
+| name | O | 표시 이름 (유저네임) |
+| handle | O | @핸들 (회색 서브텍스트) |
+| text | O | 인용 텍스트 (영문/한국어 모두 가능) |
+| verified | △ | `true`이면 이름 옆에 파란 인증 배지 표시 (기본: false) |
+| profile_image | △ | 프로필 이미지 경로 (절대경로). 미지정 시 이니셜 원형 아바타 자동 생성 |
+
+### 배치 규칙
+- `photo_hint`/`photo`와 동일한 위치 로직 사용 (text_valign 기반)
+- `text_valign: "top"` → 본문 아래에 인용 위젯 배치
+- `text_valign: "bottom"` → 헤드라인 위에 인용 위젯 배치
+- 너비 860px, 높이는 텍스트 양에 따라 자동 조절, 가운데 정렬
+- `quote`와 `photo_hint`가 동시에 있으면 `quote`가 우선
+
+### 디자인
+- 글래스모피즘: 반투명 검정 배경 + 미세한 흰색 테두리 + 상단 하이라이트
+- 드롭 쉐도우 적용
+- 프로필: 원형 이미지(52px) + 이름(Bold 28px) + 인증배지 + 핸들(Regular 22px)
+- 인용 텍스트: SemiBold 32px, 흰색, 자동 줄바꿈
+
 ## 레이아웃 가이드 (text_align / text_valign)
 
 카드마다 텍스트 위치를 다르게 배치하면 리듬감이 생긴다. 모든 카드를 같은 위치에 놓지 않는다.
@@ -182,7 +222,12 @@
       "text_align": "left",
       "text_valign": "top",
       "body": "Liam Ottley라는 AI 에이전시 운영자가\n{accent}'AIOS'{/accent}라는 프레임워크를 공개했는데요\n회의록 분석, 리드 관리, 재무 보고서까지\n전부 자동으로 돌아간다고 해요",
-      "photo_hint": "young entrepreneur working on laptop in modern minimalist office, side profile"
+      "quote": {
+        "name": "Liam Ottley",
+        "handle": "@liamottley",
+        "text": "Stop building AI tools. Start building AI operating systems.",
+        "verified": true
+      }
     },
     {
       "type": "content",

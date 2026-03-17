@@ -76,6 +76,9 @@ def load_fonts():
         "source": load_font(18, b"Regular"),
         "point": load_font(22, b"SemiBold"),
         "counter": load_font(16, b"Medium"),
+        "quote_name": load_font(28, b"Bold"),
+        "quote_handle": load_font(22, b"Regular"),
+        "quote_text": load_font(32, b"SemiBold"),
     }
 
 
@@ -493,6 +496,222 @@ def place_placeholder_frame(img, text_end_y, text_valign="top", headline_start_y
 
 
 # ============================================================
+# 소셜 미디어 인용 위젯 (글래스모피즘)
+# ============================================================
+def _draw_verified_badge(draw, x, y, size=22):
+    """트위터/쓰레드 스타일 인증 배지 (파란 원 + 흰색 체크)."""
+    cx, cy = x + size // 2, y + size // 2
+    r = size // 2
+    draw.ellipse([(cx - r, cy - r), (cx + r, cy + r)], fill=(29, 155, 240))
+    # 체크마크 (간단한 라인)
+    s = size * 0.25
+    pts = [
+        (cx - s * 0.9, cy + s * 0.1),
+        (cx - s * 0.2, cy + s * 0.7),
+        (cx + s * 1.0, cy - s * 0.6),
+    ]
+    draw.line(pts, fill=(255, 255, 255), width=max(2, size // 8))
+
+
+def _load_quote_profile(path, size=52):
+    """인용 위젯용 프로필 이미지를 원형으로 로드."""
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        prof = Image.open(path).convert("RGBA")
+        prof = prof.resize((size, size), Image.LANCZOS)
+        mask = Image.new("L", (size, size), 0)
+        ImageDraw.Draw(mask).ellipse([(0, 0), (size - 1, size - 1)], fill=255)
+        result = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        result.paste(prof, (0, 0), mask)
+        return result
+    except Exception:
+        return None
+
+
+def _make_initial_circle(name, size=52):
+    """이니셜 원형 프로필 (프로필 이미지 없을 때)."""
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([(0, 0), (size - 1, size - 1)], fill=(55, 55, 65))
+    initial = name[0].upper() if name else "?"
+    f = load_font(size // 2, b"Bold")
+    tw = text_w(initial, f)
+    th = line_h(f)
+    d.text(((size - tw) // 2, (size - th) // 2), initial, font=f, fill=(255, 255, 255))
+    return img
+
+
+def render_quote_widget(fonts, quote_data, widget_w=860):
+    """글래스모피즘 인용 위젯을 RGBA 이미지로 생성.
+    Returns: (widget_img, widget_w, widget_h)
+    """
+    pad = 40
+    profile_size = 52
+    badge_size = 22
+    inner_w = widget_w - 2 * pad
+
+    f_name = fonts["quote_name"]
+    f_handle = fonts["quote_handle"]
+    f_text = fonts["quote_text"]
+
+    name = quote_data.get("name", "")
+    handle = quote_data.get("handle", "")
+    qt = quote_data.get("text", "")
+    verified = quote_data.get("verified", False)
+
+    # 인용 텍스트 줄바꿈 계산
+    text_sp = int(line_h(f_text) * 1.25)
+    quote_lines = []
+    for raw_line in qt.split("\n"):
+        if not raw_line.strip():
+            quote_lines.append("")
+            continue
+        words = raw_line.split(" ")
+        cur = ""
+        for word in words:
+            test = f"{cur} {word}".strip() if cur else word
+            if text_w(test, f_text) <= inner_w or not cur:
+                cur = test
+            else:
+                quote_lines.append(cur)
+                cur = word
+        if cur:
+            quote_lines.append(cur)
+
+    # 높이 계산
+    profile_area_h = max(profile_size, line_h(f_name) + line_h(f_handle) + 2)
+    gap_after_profile = 24
+    text_h = len(quote_lines) * text_sp
+    total_h = pad + profile_area_h + gap_after_profile + text_h + pad
+
+    # RGBA 캔버스
+    canvas = Image.new("RGBA", (widget_w, total_h), (0, 0, 0, 0))
+
+    # 글래스모피즘 배경: 반투명 검정 + 미세 테두리
+    glass = Image.new("RGBA", (widget_w, total_h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glass)
+    radius = 24
+    gd.rounded_rectangle(
+        [(0, 0), (widget_w - 1, total_h - 1)],
+        radius=radius,
+        fill=(15, 12, 12, 190),
+        outline=(255, 255, 255, 35),
+        width=1,
+    )
+    canvas = Image.alpha_composite(canvas, glass)
+
+    # 내부 미세 글로우 (상단 하이라이트)
+    highlight = Image.new("RGBA", (widget_w, total_h), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(highlight)
+    hd.rounded_rectangle(
+        [(1, 1), (widget_w - 2, min(60, total_h // 3))],
+        radius=radius,
+        fill=(255, 255, 255, 8),
+    )
+    canvas = Image.alpha_composite(canvas, highlight)
+
+    draw = ImageDraw.Draw(canvas)
+
+    # 프로필 이미지
+    cx, cy = pad, pad
+    profile_path = quote_data.get("profile_image")
+    prof_img = _load_quote_profile(profile_path, profile_size)
+    if not prof_img:
+        prof_img = _make_initial_circle(name, profile_size)
+    canvas.paste(prof_img, (cx, cy), prof_img)
+
+    # 유저네임 + 인증배지
+    tx = cx + profile_size + 14
+    name_y = cy + (profile_size - line_h(f_name) - line_h(f_handle) - 2) // 2
+    draw.text((tx, name_y), name, font=f_name, fill=(255, 255, 255))
+    name_end_x = tx + text_w(name, f_name)
+
+    if verified:
+        badge_x = name_end_x + 6
+        badge_y = name_y + (line_h(f_name) - badge_size) // 2
+        _draw_verified_badge(draw, badge_x, badge_y, badge_size)
+
+    # 핸들
+    handle_y = name_y + line_h(f_name) + 2
+    draw.text((tx, handle_y), handle, font=f_handle, fill=(140, 140, 150))
+
+    # 인용 텍스트
+    qy = cy + profile_area_h + gap_after_profile
+    for ql in quote_lines:
+        if ql:
+            draw.text((pad, qy), ql, font=f_text, fill=(255, 255, 255))
+        qy += text_sp
+
+    return canvas, widget_w, total_h
+
+
+def place_quote_widget(img, card, fonts, text_end_y, text_valign="top", headline_start_y=None):
+    """콘텐츠 카드에 인용 위젯 배치. 빈 공간의 세로 중앙에 배치."""
+    quote_data = card.get("quote", {})
+    widget_w = 860
+
+    widget_img, ww, wh = render_quote_widget(fonts, quote_data, widget_w)
+
+    px = (W - ww) // 2  # 가운데 정렬
+    profile_top = get_profile_top_y()
+    point_area_bottom = SAFE_TOP + 60 + 30  # POINT 라벨 영역 끝
+
+    if text_valign == "bottom" and headline_start_y is not None:
+        # 글이 아래: POINT 영역 끝 ~ 헤드라인 시작 사이의 중앙
+        top_bound = point_area_bottom
+        bottom_bound = headline_start_y
+        available = bottom_bound - top_bound
+        py = top_bound + (available - wh) // 2
+    elif text_valign == "middle" and headline_start_y is not None:
+        # 글이 중앙: 위/아래 중 넓은 쪽에 배치
+        space_above = headline_start_y - point_area_bottom
+        space_below = profile_top - text_end_y
+        if space_above >= space_below and space_above >= wh:
+            # 위쪽 공간이 더 넓음
+            top_bound = point_area_bottom
+            bottom_bound = headline_start_y
+            available = bottom_bound - top_bound
+            py = top_bound + (available - wh) // 2
+        else:
+            # 아래쪽 공간 사용
+            top_bound = text_end_y
+            bottom_bound = profile_top
+            available = bottom_bound - top_bound
+            py = top_bound + (available - wh) // 2
+    else:
+        # 글이 위: 본문 끝 ~ 프로필 시작 사이의 중앙
+        top_bound = text_end_y
+        bottom_bound = profile_top
+        available = bottom_bound - top_bound
+        py = top_bound + (available - wh) // 2
+
+    # 세이프존 클램프
+    py = max(py, SAFE_TOP + 10)
+    if py + wh > SAFE_BOTTOM - 10:
+        wh_clamp = SAFE_BOTTOM - 10 - py
+        if wh_clamp < 80:
+            return img
+        widget_img = widget_img.crop((0, 0, ww, wh_clamp))
+
+    # 드롭 쉐도우
+    s_pad = PHOTO_SHADOW_PAD
+    shadow_canvas = Image.new("RGBA", (ww + s_pad * 2, wh + s_pad * 2), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow_canvas).rounded_rectangle(
+        [(s_pad + PHOTO_SHADOW_OFFSET, s_pad + PHOTO_SHADOW_OFFSET),
+         (s_pad + PHOTO_SHADOW_OFFSET + ww - 1, s_pad + PHOTO_SHADOW_OFFSET + wh - 1)],
+        radius=24, fill=(0, 0, 0, 80),
+    )
+    shadow_canvas = shadow_canvas.filter(ImageFilter.GaussianBlur(radius=PHOTO_SHADOW_BLUR))
+
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    layer.paste(shadow_canvas, (px - s_pad, py - s_pad), shadow_canvas)
+    layer.paste(widget_img, (px, py), widget_img)
+
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
+# ============================================================
 # 3D 아이콘 (커버 전용)
 # ============================================================
 def generate_3d_icon(client, icon_hint):
@@ -840,9 +1059,11 @@ def render_card(card, idx, total, fonts, assets):
 
         if card_type == "content":
             img, text_end_y, headline_start_y = render_content(img, card, fonts)
-            # photo_hint만 있고 실제 사진 없으면 빈 프레임 배치
-            if card.get("photo_hint") and not content_photo:
-                text_valign = card.get("text_valign", "middle")
+            text_valign = card.get("text_valign", "middle")
+            # 인용 위젯 우선, 그 다음 사진 프레임
+            if card.get("quote"):
+                img = place_quote_widget(img, card, fonts, text_end_y, text_valign, headline_start_y)
+            elif card.get("photo_hint") and not content_photo:
                 img = place_placeholder_frame(img, text_end_y, text_valign, headline_start_y)
         elif card_type == "cta":
             img = render_cta(img, card, fonts)
