@@ -765,10 +765,10 @@ def place_icon(base, icon, center_y, size=400):
 # ============================================================
 # 장식
 # ============================================================
-def draw_accent_line(draw, y, x_start=None, length=80, width=3):
+def draw_accent_line(draw, y, x_start=None, length=80, width=3, color=None):
     if x_start is None:
         x_start = PAD
-    draw.line([(x_start, y), (x_start + length, y)], fill=COLORS["accent"], width=width)
+    draw.line([(x_start, y), (x_start + length, y)], fill=color or COLORS["accent"], width=width)
 
 
 def draw_divider(draw, y, x1=None, x2=None):
@@ -877,8 +877,22 @@ def render_cover(img, card, fonts, icon=None):
 # ============================================================
 # 콘텐츠 카드 — 사진 배경
 # ============================================================
+def _parse_hex_color(hex_str):
+    hex_str = hex_str.lstrip("#")
+    return tuple(int(hex_str[i:i+2], 16) for i in (0, 2, 4))
+
+
 def render_content(img, card, fonts):
     draw = ImageDraw.Draw(img)
+
+    # 카드별 accent 색상 오버라이드
+    accent_override = card.get("accent_color")
+    if accent_override:
+        ac = _parse_hex_color(accent_override) if isinstance(accent_override, str) else tuple(accent_override)
+        ac_bright = ac
+    else:
+        ac = COLORS["accent"]
+        ac_bright = COLORS["accent_bright"]
 
     text_align = card.get("text_align", "left")
     text_valign = card.get("text_valign", "middle")
@@ -896,7 +910,7 @@ def render_content(img, card, fonts):
         px = W - PAD - text_w(point_text, f_point)
     else:
         px = PAD
-    draw.text((px, SAFE_TOP + 15), point_text, font=f_point, fill=COLORS["accent"])
+    draw.text((px, SAFE_TOP + 15), point_text, font=f_point, fill=ac)
 
     # 콘텐츠 높이 계산
     hl_clean = strip_accent(card.get("headline", ""))
@@ -928,24 +942,24 @@ def render_content(img, card, fonts):
     # 헤드라인
     y = wrap_and_draw(
         draw, card.get("headline", ""), PAD, sy, f_hl, hl_sp,
-        COLORS["white"], COLORS["accent_bright"], align=text_align,
+        COLORS["white"], ac_bright, align=text_align,
     )
 
     # 액센트 라인 (정렬에 따라 위치 변경)
     y += 12
     if text_align == "right":
-        draw_accent_line(draw, y, x_start=W - PAD - 80, length=80)
+        draw_accent_line(draw, y, x_start=W - PAD - 80, length=80, color=ac)
     elif text_align == "center":
-        draw_accent_line(draw, y, x_start=(W - 80) // 2, length=80)
+        draw_accent_line(draw, y, x_start=(W - 80) // 2, length=80, color=ac)
     else:  # left
-        draw_accent_line(draw, y, x_start=PAD, length=80)
+        draw_accent_line(draw, y, x_start=PAD, length=80, color=ac)
     y += accent_gap - 12
 
     # 본문 또는 불릿
     if "body" in card:
         y = wrap_and_draw(
             draw, card["body"], PAD, y, f_body, body_sp,
-            COLORS["light_gray"], COLORS["accent_bright"], align=text_align,
+            COLORS["light_gray"], ac_bright, align=text_align,
         )
     elif "bullets" in card:
         for bullet in card["bullets"]:
@@ -957,9 +971,9 @@ def render_content(img, card, fonts):
                 bx = W - PAD - bw
             else:  # left
                 bx = PAD
-            draw.text((bx, y), "•", font=f_body, fill=COLORS["accent"])
+            draw.text((bx, y), "•", font=f_body, fill=ac)
             draw_rich_line(draw, bullet, bx + text_w("• ", f_body), y, f_body,
-                           COLORS["light_gray"], COLORS["accent_bright"])
+                           COLORS["light_gray"], ac_bright)
             y += body_sp + 8
 
     return img, y, sy  # y = 텍스트 끝 좌표, sy = 헤드라인 시작 좌표

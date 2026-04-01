@@ -1,2 +1,8 @@
 .env
 __pycache__/
+.threads_token.json
+.mcp.json
+.playwright-mcp/
+.vscode/
+.claude/settings.local.json
+nul
