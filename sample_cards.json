@@ -1,0 +1,32 @@
+{
+  "title": "코드 전용 카드뉴스 샘플",
+  "theme": "테스트",
+  "cards": [
+    {
+      "type": "cover",
+      "category": "TEST",
+      "title": "코드로만 만드는\n{accent}카드뉴스 샘플{/accent}",
+      "subtitle": "외부 AI 없이, Pillow만으로 렌더링합니다."
+    },
+    {
+      "type": "content",
+      "point": "POINT 01",
+      "headline": "글로우 배경이 자동 생성된다",
+      "text_align": "left",
+      "text_valign": "top",
+      "body": "다크 배경 위에 {accent}레드 라디얼 글로우{/accent}를 얹어\n한 장씩 서로 다른 느낌의 배경을 만들어냅니다.\n코드만으로 충분히 분위기가 나온다고 해요.\n이 정도면 쓸만하지 않나요?",
+      "quote": {
+        "name": "Cardnews",
+        "handle": "@ai_tusol",
+        "text": "No API calls. Just Pillow, fonts, and math.",
+        "verified": true
+      }
+    },
+    {
+      "type": "cta",
+      "summary": "외부 API 없이도\n카드뉴스는 충분히 만들 수 있습니다.\n이제 시작해보시겠어요?",
+      "action": "저장하고 나중에 다시 보세요!",
+      "source": "Cardnews Agent — 코드 전용 샘플"
+    }
+  ]
+}

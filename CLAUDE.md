@@ -1,165 +1,177 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Claude Code가 이 저장소에서 작업할 때 참고할 가이드.
 
 ## Project Overview
 
-마케팅 팀 에이전트 시스템 — 해외 유튜브 채널을 모니터링하고, Gemini API로 최신 영상을 분석·요약하여 뉴스레터와 X 쓰레드로 가공하는 마케팅 자동화 시스템.
+코드 기반 인스타그램 카드뉴스 PNG 생성기. **Pillow 단독**으로 다크 배경·타이포그래피·사진 합성·인용 위젯·줄별 하이라이트를 렌더링한다. **외부 AI API(Gemini 등) 사용 안 함** — 모든 렌더링은 로컬 코드로만 수행.
+
+두 가지 스타일을 지원:
+- `"glow"` — 다크레드 라디얼 글로우 배경 + POINT/헤드라인/본문 구조 (정보형)
+- `"mono"` — **독백/에세이 포맷** (레퍼런스: `@ai_tusol` "세컨드 펭귄이 되기로 했다"). 순검정 배경 + 문단 단위 텍스트 + 레드 accent. 커버는 사진 배경 + 좌하단 줄별 레드 하이라이트 타이틀.
 
 ## Project Structure
 
 ```
-260302 research Agent/
-├── youtube_summarizer.py             ← Gemini API 기반 채널 체크 & 영상 요약 스크립트
-├── cardnews_generator.py             ← Gemini 배경 이미지 + Pillow 텍스트 합성 → PNG 생성
-├── threads_poster.py                 ← Threads API 쓰레드 게시 스크립트
-├── threads_token_manager.py          ← Threads 장기 토큰 교환/갱신 관리
-├── refresh_threads_token.bat         ← Windows Task Scheduler용 토큰 갱신 배치
-├── youtube-channels.md               ← 모니터링할 유튜브 채널 목록
-├── .env                              ← GEMINI_API_KEY 등 환경변수
+Cardnews Agent/
+├── cardnews_generator.py            ← Pillow 기반 PNG 생성기 (유일한 엔트리)
+├── sample_mono.json                 ← mono 스타일 5장 샘플 데이터
+├── sample_cards.json                ← glow 스타일 샘플
+├── HANDOFF.md                       ← 세션 핸드오프 문서 (다음 작업 참고용)
 ├── CLAUDE.md
-├── fonts/NotoSansKR-Variable.ttf     ← 카드뉴스용 가변 폰트
-├── assets/profile.jpg                ← 인스타 프로필 이미지
-├── output/                           ← 날짜별 결과물 저장 (Ne/Th/Re/Cardnews 분리)
+├── .gitignore
+├── fonts/
+│   ├── PretendardVariable.ttf       ← 메인 폰트 (ExtraBold 중심)
+│   └── NotoSansKR-Variable.ttf      ← 폴백/기존 호환용
+├── assets/profile.jpg               ← 인스타 프로필 이미지 (하단 좌측)
+├── output/                          ← 생성된 PNG 저장 위치
 └── .claude/
-    ├── agents/
-    │   └── youtube-researcher.md     ← 리서치 서브에이전트 (youtube_summarizer.py 호출)
-    ├── skills/
-    │   ├── marketing/
-    │   │   └── SKILL.md              ← 메인 오케스트레이터 스킬
-    │   ├── newsletter/
-    │   │   ├── SKILL.md              ← 뉴스레터 작성 스킬
-    │   │   └── example.md            ← 뉴스레터 형식 예시
-    │   ├── thread/
-    │   │   ├── SKILL.md              ← 쓰레드 작성 스킬
-    │   │   └── example.md            ← 쓰레드 형식 예시
-    │   ├── cardnews/
-    │   │   ├── SKILL.md              ← 카드뉴스 PNG 생성 스킬
-    │   │   └── example.md            ← 카드뉴스 JSON 구조 + 예시
-    │   └── post-th/
-    │       └── SKILL.md              ← Threads 게시 스킬
-    ├── settings.json
-    └── settings.local.json
-```
-
-## 워크플로우
-
-```
-/marketing                              → 채널 자동 체크 → 최신 영상 요약 → 뉴스레터 + 쓰레드
-/marketing [유튜브 링크]                 → 해당 영상 바로 요약 → 뉴스레터 + 쓰레드
-/marketing [유튜브 링크] [유튜브 링크]    → 여러 영상 요약 → 뉴스레터 + 쓰레드
-```
-
-내부 흐름:
-```
-/marketing 실행
-  → $ARGUMENTS 분기 판단
-  → youtube-researcher 서브에이전트가 youtube_summarizer.py 실행
-    → --check: 채널 HTML 파싱으로 최신 영상 목록 확인
-    → --summarize: Gemini API로 영상 내용 직접 분석·요약
-  → 뉴스레터 작성 (newsletter 스킬 형식)
-  → X 쓰레드 작성 (thread 스킬 형식)
-  → output/YYYY-MM-DD-Ne.md, YYYY-MM-DD-Th.md, YYYY-MM-DD-Re.md 파일로 분리 저장
+    ├── settings.json, settings.local.json
+    └── skills/cardnews/
+        ├── SKILL.md                 ← /cardnews 스킬 정의
+        └── example.md               ← JSON 구조 + 예시
 ```
 
 ## 사용 방법
 
 ```bash
-# 전체 파이프라인 — 채널 자동 체크
-/marketing
+# 카드뉴스 생성 (JSON 입력 → PNG 출력)
+python cardnews_generator.py --input <JSON파일>
 
-# 특정 영상 직접 지정
-/marketing https://www.youtube.com/watch?v=xxxxx
-/marketing https://www.youtube.com/watch?v=aaa https://www.youtube.com/watch?v=bbb
-
-# 개별 스킬 실행
-/newsletter [주제]        # 뉴스레터만 작성
-/thread [주제]            # 쓰레드만 작성
-/cardnews [주제]          # 텍스트 기반 카드뉴스 작성
-/cardnews [유튜브 링크]   # 영상 요약 → 카드뉴스 작성
-/post-th                 # 최근 Th.md를 Threads에 게시 (검수 후)
-/post-th [날짜]           # 해당 날짜의 Th.md 게시
-/post-th [파일경로]        # 지정 파일 게시
-
-# 스크립트 직접 실행
-python youtube_summarizer.py --check                    # 전체 채널 최신 영상 확인
-python youtube_summarizer.py --summarize <URL> [URL...]  # 영상 요약
-python cardnews_generator.py --input <JSON파일>           # 카드뉴스 PNG 생성
-python threads_poster.py --parse <Th.md>                  # 쓰레드 미리보기
-python threads_poster.py --post <Th.md>                   # 쓰레드 Threads 게시
-
-# 토큰 관리
-python threads_token_manager.py --exchange               # 단기→장기 토큰 교환 (최초 1회)
-python threads_token_manager.py --refresh                # 장기 토큰 갱신 (50일마다)
-python threads_token_manager.py --status                 # 토큰 상태 확인
-
-# 채널 관리
-# youtube-channels.md 파일을 직접 편집하여 채널 추가/제거
+# 출력 폴더 지정
+python cardnews_generator.py --input sample_mono.json --output-dir output/mono
 ```
 
-## 주요 컴포넌트
+기본 출력: `output/YYYY-MM-DD-Cardnews/01.png, 02.png, ...`
+같은 날 2회 이상 실행 시: `YYYY-MM-DD-Cardnews(2)/` 형식으로 번호 부여.
 
-- **youtube_summarizer.py**: Gemini API(gemini-3-flash-preview) 기반 핵심 스크립트
-  - `load_channels()` — youtube-channels.md에서 채널 URL 파싱
-  - `check_latest_videos()` — 채널 페이지 HTML 파싱으로 최신 영상 목록 추출
-  - `summarize_video()` — Gemini에 영상 URL을 넘겨 한국어 요약 생성
-- **youtube-channels.md**: 모니터링 대상 채널 목록 (사용자가 직접 관리)
-- **youtube-researcher 에이전트**: youtube_summarizer.py를 호출하여 리서치 수행
-- **/marketing 스킬**: 전체 파이프라인 오케스트레이션 (인자 분기 포함)
-- **/newsletter 스킬**: 리서치 결과를 투쏠 페르소나의 뉴스레터 형식으로 가공
-  - `SKILL.md` — 작성 규칙 + 페르소나/톤 정의
-  - `example.md` — 기본 구조 템플릿 + 실제 예시
-  - **중요**: 보고서 형식(번호 섹션, 출처/시사점 라벨) 금지. 하나의 자연스러운 편지체 글로 작성.
-- **/thread 스킬**: 리서치 결과를 X 알고리즘 친화적 쓰레드 형식으로 가공
-  - `SKILL.md` — 작성 규칙 + X 알고리즘 최적화 규칙 + 페르소나/톤 정의
-  - `example.md` — 기본 구조 템플릿 + 실제 예시 3개
-- **cardnews_generator.py**: Gemini API(gemini-3-pro-image-preview) + Pillow 기반 카드뉴스 PNG 생성기
-  - `create_glow_bg()` — 다크 배경 + 레드 라디얼 글로우 생성
-  - `generate_photo_bg()` — Gemini로 시네마틱 사진 배경 생성
-  - `render_card()` — 카드 타입별 분기 (cover/content/cta)
-  - `render_content()` → `(img, text_end_y, headline_start_y)` 반환
-  - `place_placeholder_frame()` — 빈 사진 프레임 배치 (930x480px 고정, 가운데 정렬)
-    - `text_valign="top"`: 본문 아래 배치 (text_end_y + 30px gap)
-    - `text_valign="bottom"`: 헤드라인 위 배치 (headline_start_y - 30px gap)
-  - `render_quote_widget()` — 글래스모피즘 소셜 미디어 인용 위젯 (트위터/쓰레드 스타일)
-    - 원형 프로필 + 유저네임 + 인증배지 + 인용 텍스트
-    - `place_quote_widget()` — 인용 위젯을 텍스트 반대편에 자동 배치
-  - `create_photo_frame()` — 둥근 모서리 + 드롭 쉐도우 사진 프레임
-  - `{accent}텍스트{/accent}` 마크업 → 레드(#BE2323 / #E64137) 강조 렌더링
-  - 1:1 세이프존 (Y: 135~1215px) — YouTube/LinkedIn 크롭 대응
-- **/cardnews 스킬**: 리서치 결과를 인스타그램 캐러셀 카드뉴스 PNG로 가공
-  - `SKILL.md` — 작성 규칙 + 디자인 스펙 + 카드 구조 정의
-  - `example.md` — JSON 카드 데이터 구조 + 실제 예시
-  - 독립 실행 전용 (`/marketing` 파이프라인에 포함되지 않음)
-- **threads_poster.py**: Threads API 기반 쓰레드 게시 스크립트
-  - `parse_thread_md()` — Th.md 파일을 포스트 단위로 파싱 (번호/마크다운 제거)
-  - `post_thread()` — 첫 포스트 독립 게시 → 나머지 포스트 reply 체인 게시
-  - `save_post_log()` — 게시 결과를 Th-posted.json으로 저장
-  - `check_token_expiry()` — 게시 전 토큰 만료 임박 경고 (7일 이내)
-  - 게시 전 필수 미리보기 (`--parse`) + 사용자 확인
-- **threads_token_manager.py**: Threads 장기 실행 액세스 토큰 관리
-  - `exchange_token()` — 단기 토큰(1시간) → 장기 토큰(60일) 교환
-  - `refresh_token()` — 장기 토큰 갱신 (50일 주기, Task Scheduler 연동)
-  - `update_env_token()` — .env 파일의 토큰 값 자동 교체
-  - 토큰 메타데이터 `.threads_token.json`에 저장 (만료일, 갱신 이력)
-- **/post-th 스킬**: Th.md 파일을 Threads 플랫폼에 게시
-  - `SKILL.md` — 파일 탐색 + 미리보기 + 게시 오케스트레이션
-  - 독립 실행 전용 (`/marketing` 파이프라인에 포함되지 않음)
+## 카드 JSON 구조 (요약)
+
+```json
+{
+  "title": "카드뉴스 전체 제목",
+  "cards": [
+    {
+      "type": "cover",
+      "style": "mono",                         // "mono" 또는 "glow" (기본)
+      "title": "세컨드 펭귄이\n되기로 했다",
+      "bg_image": "/abs/path/to/photo.jpg"     // 선택: 배경 사진
+    },
+    {
+      "type": "content",
+      "style": "mono",
+      "text_valign": "middle",                  // top | middle(기본) | bottom
+      "body": "문단 1\n\n문단 2 — {accent}강조{/accent}\n\n문단 3"
+    },
+    {
+      "type": "content",
+      "style": "glow",
+      "point": "POINT 01",
+      "headline": "단정조 헤드라인",
+      "body": "본문\n{accent}키워드{/accent}",
+      "photo": "/abs/path/to/photo.jpg"
+    },
+    {
+      "type": "cta",
+      "style": "mono",
+      "body": "마지막 문단\n\n끝까지 읽어주셔서 감사합니다:)",
+      "source": "출처 텍스트"
+    }
+  ]
+}
+```
+
+### `style` 필드 동작
+| 값 | 배경 | 구조 |
+|---|---|---|
+| `"glow"` (기본) | 다크레드 글로우 or `bg_image` | POINT + headline + body (정보형) |
+| `"mono"` | 순검정 or `bg_image` | 문단(`\n\n`)만 (독백형) |
+
+- `style` 필드를 생략하면 `glow`로 동작 — **기존 카드 하위호환 보장**.
+- `\n\n`(빈 줄)이 문단 구분자, `\n`은 단순 줄바꿈.
+- `{accent}...{/accent}` 마크업 → 레드(#BE2323/#E64137) 렌더링.
+
+## 주요 컴포넌트 — `cardnews_generator.py`
+
+### 배경
+- `create_glow_bg(idx)` — 다크 배경 + 레드 라디얼 글로우 (glow 스타일용)
+- `create_black_bg()` — 순검정 (#000) (mono 스타일용)
+- `load_local_image(path)` — 로컬 이미지 4:5 비율 크롭 + 1080×1350 리사이즈
+- `apply_dark_overlay(img, opacity)` — 다크 오버레이
+
+### Mono 스타일 렌더러
+- `render_mono_cover(img, card, fonts)` — 하단 그라데이션 + **줄별 레드 하이라이트** 타이틀
+  - 하이라이트는 각 줄의 텍스트 폭만큼만 (통짜 박스 X)
+  - 하단 글로우: `grad_start = MONO_TITLE_Y - 150`, 350px에 걸쳐 alpha 0→200
+- `render_mono_content(img, card, fonts)` — 순검정 위에 문단 단위 본문
+  - `\n\n`으로 문단 분리, 문단 사이 `line_h × 0.75` gap, 문단 내 `line_h × 1.18`
+  - `text_valign` 지원 (top/middle/bottom)
+  - `source` 필드 있으면 마지막 문단 아래 회색 캡션
+
+### Mono 스타일 상수 (조정 가능)
+```python
+MONO_TITLE_X = 76           # 타이틀 X — 카드 좌측에서 ~7%
+MONO_TITLE_Y = 870          # 타이틀 Y — 하단 1/3 라인
+MONO_HL_PAD_X = 14          # 줄별 하이라이트 좌우 패딩
+MONO_HL_PAD_Y_TOP = 2       # 상단 패딩
+MONO_HL_PAD_Y_BOT = 4       # 하단 패딩
+```
+
+### Glow 스타일 렌더러 (기존)
+- `render_cover` / `render_content` / `render_cta` — POINT·헤드라인·본문·디바이더
+- `place_content_photo`, `place_placeholder_frame` — 사진 프레임
+- `render_quote_widget`, `place_quote_widget` — 글래스모피즘 인용 위젯
+
+### 공통
+- `render_card(card, idx, total, fonts, assets)` — style 분기 + 공통 프로필 footer 호출
+  - mono 커버는 **프로필 footer 없이 풀블리드** (레퍼런스 일치)
+- `draw_common` — 하단 좌측 프로필 (이름 + 핸들)
+- `load_fonts()` — 모든 폰트 weight를 한 번에 로드
+
+### 폰트 (Pretendard Variable, ExtraBold 중심)
+```python
+"title":        80px ExtraBold     # glow 커버 타이틀
+"headline":     56px ExtraBold     # glow 콘텐츠 헤드라인
+"summary":      36px ExtraBold     # glow CTA 요약
+"body":         26px SemiBold      # glow 본문
+"action":       28px ExtraBold     # glow CTA 액션
+"subtitle":     28px SemiBold
+"category":     22px ExtraBold     # glow POINT/카테고리
+"brand":        18px ExtraBold     # 프로필 이름
+"handle":       15px Medium        # 프로필 핸들
+"source":       18px Medium
+"point":        22px ExtraBold
+"counter":      16px SemiBold
+"quote_name":   28px ExtraBold
+"quote_handle": 22px Medium
+"quote_text":   32px Bold
+"mono_title":   102px ExtraBold    # mono 커버 타이틀 (줄별 하이라이트)
+"mono_body":    34px SemiBold      # mono 본문
+"mono_caption": 22px Medium        # mono 출처 캡션
+```
 
 ## Dependencies
 
-- `google-genai` — Gemini API 클라이언트 (영상 요약 + 이미지 생성)
-- `python-dotenv` — .env 환경변수 로드
-- `requests` — YouTube 채널 페이지 HTML 파싱
-- `Pillow` — 카드뉴스 이미지 생성/합성 (가변 폰트 지원 필요)
+- `Pillow` — 이미지 합성 (가변 폰트 지원 필요)
+
+설치:
+```bash
+pip install Pillow
+```
 
 ## Notes
 
-- 모든 출력물은 한국어로 작성된다.
-- 결과물은 `output/YYYY-MM-DD-Ne.md`, `YYYY-MM-DD-Th.md`, `YYYY-MM-DD-Re.md`로 분리 저장된다.
-- 카드뉴스 결과물은 `output/YYYY-MM-DD-Cardnews/01.png, 02.png, ...`로 저장된다.
-- 같은 날 2회 이상 실행 시 `YYYY-MM-DD(2)-Ne.md` 식으로 번호를 붙인다.
-- 채널 추가 시 `youtube-channels.md`의 테이블 형식을 따른다.
-- `.env` 파일에 `GEMINI_API_KEY`가 필요하다.
-- `.env` 파일에 `THREADS_ACCESS_TOKEN`, `THREADS_USER_ID`, `THREADS_APP_SECRET`가 필요하다 (Threads 게시/토큰 관리).
-- Threads 토큰은 60일마다 만료 — `refresh_threads_token.bat`을 Task Scheduler에 등록하여 50일 주기로 자동 갱신.
+- 출력 사이즈: **1080×1350px (4:5 세로형)** — 인스타그램 세로 피드 표준
+- 1:1 세이프존: Y 135~1215 (YouTube/LinkedIn 정사각 크롭 대응)
+- 모든 텍스트는 한국어
+- `.env` / `GEMINI_API_KEY` 불필요 — 코드 전용
+- 기본 카드 수: 8~10장 (최소 5장, 최대 12장)
+- mono 스타일 레퍼런스: `@ai_tusol` "세컨드 펭귄이 되기로 했다" 12장
+- mono 커버는 사진(`bg_image`)과 하단 그라데이션으로 임팩트 생성, 본문은 순검정에 텍스트만
+
+## 다음 작업 후보 (HANDOFF.md 참고)
+
+1. **픽토그램/인포그래픽** 지원 — Pillow 도형 or SVG 에셋
+2. mono 스타일용 **10~12장 풀 샘플 JSON**
+3. SKILL.md/example.md를 mono 구조 기준으로 갱신
+4. 카드별 `accent_color` 오버라이드(이미 glow 지원) → mono에도 확장

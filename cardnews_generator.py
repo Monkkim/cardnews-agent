@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
-"""카드뉴스 PNG 생성기 v4
-- Noto Sans KR (약간 굵음)
+"""카드뉴스 PNG 생성기 (코드 전용)
+- Noto Sans KR 가변 폰트
 - 1:1 세이프존 (YouTube/LinkedIn 크롭 대응)
-- 커버: 다크레드 글로우 + 3D 아이콘
-- 콘텐츠/CTA: Gemini 사진 배경 + 다크 오버레이
+- 커버: 다크레드 글로우 배경
+- 콘텐츠/CTA: 글로우 배경 또는 로컬 이미지(bg_image) + 다크 오버레이
+- 사진 프레임: 로컬 이미지(photo) 또는 빈 플레이스홀더(photo_hint)
 """
 
 import json
 import os
 import sys
 import re
-import io
 import argparse
 from datetime import date
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 # ============================================================
@@ -42,7 +39,7 @@ COLORS = {
 }
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-FONT_PATH = os.path.join(SCRIPT_DIR, "fonts", "NotoSansKR-Variable.ttf")
+FONT_PATH = os.path.join(SCRIPT_DIR, "fonts", "PretendardVariable.ttf")
 
 GLOW_PRESETS = [
     [(540, 400, 550, 90), (180, 1050, 400, 50)],
@@ -54,9 +51,9 @@ GLOW_PRESETS = [
 ]
 
 # ============================================================
-# 폰트 — Noto Sans KR Variable
+# 폰트 — Pretendard Variable (ExtraBold 중심)
 # ============================================================
-def load_font(size, weight=b"SemiBold"):
+def load_font(size, weight=b"ExtraBold"):
     f = ImageFont.truetype(FONT_PATH, size)
     f.set_variation_by_name(weight)
     return f
@@ -64,21 +61,24 @@ def load_font(size, weight=b"SemiBold"):
 
 def load_fonts():
     return {
-        "title": load_font(80, b"Bold"),
-        "headline": load_font(56, b"Bold"),
-        "summary": load_font(36, b"SemiBold"),
+        "title": load_font(80, b"ExtraBold"),
+        "headline": load_font(56, b"ExtraBold"),
+        "summary": load_font(36, b"ExtraBold"),
         "body": load_font(26, b"SemiBold"),
-        "action": load_font(28, b"SemiBold"),
-        "subtitle": load_font(28, b"Medium"),
-        "category": load_font(22, b"SemiBold"),
-        "brand": load_font(18, b"SemiBold"),
-        "handle": load_font(15, b"Regular"),
-        "source": load_font(18, b"Regular"),
-        "point": load_font(22, b"SemiBold"),
-        "counter": load_font(16, b"Medium"),
-        "quote_name": load_font(28, b"Bold"),
-        "quote_handle": load_font(22, b"Regular"),
-        "quote_text": load_font(32, b"SemiBold"),
+        "action": load_font(28, b"ExtraBold"),
+        "subtitle": load_font(28, b"SemiBold"),
+        "category": load_font(22, b"ExtraBold"),
+        "brand": load_font(18, b"ExtraBold"),
+        "handle": load_font(15, b"Medium"),
+        "source": load_font(18, b"Medium"),
+        "point": load_font(22, b"ExtraBold"),
+        "counter": load_font(16, b"SemiBold"),
+        "quote_name": load_font(28, b"ExtraBold"),
+        "quote_handle": load_font(22, b"Medium"),
+        "quote_text": load_font(32, b"Bold"),
+        "mono_title": load_font(102, b"ExtraBold"),
+        "mono_body": load_font(34, b"SemiBold"),
+        "mono_caption": load_font(22, b"Medium"),
     }
 
 
@@ -220,6 +220,11 @@ def create_glow_bg(style_idx=0):
     return ImageChops.add(base, glow)
 
 
+def create_black_bg():
+    """순검정 배경 (mono 스타일용)."""
+    return Image.new("RGB", (W, H), (0, 0, 0))
+
+
 def add_light_streak(img, y_pos, intensity=55):
     """수평 라이트 스트릭."""
     streak = Image.new("RGB", (W, H), (0, 0, 0))
@@ -230,54 +235,6 @@ def add_light_streak(img, y_pos, intensity=55):
     draw.rectangle([(0, y_pos - 12), (W, y_pos + 12)], fill=(r, g, b))
     streak = streak.filter(ImageFilter.GaussianBlur(radius=55))
     return ImageChops.add(img, streak)
-
-
-def generate_photo_bg(client, bg_hint):
-    """Gemini로 카드 배경 사진 생성."""
-    prompt = (
-        f"Generate a cinematic photograph: {bg_hint}. "
-        "Dark and moody professional photography, dramatic lighting, deep shadows. "
-        "Portrait orientation (3:4 aspect ratio). "
-        "The image should be VERY DARK overall (average brightness below 30%), "
-        "suitable for white text overlay with good readability. "
-        "NO text, NO letters, NO words, NO numbers anywhere. "
-        "High quality editorial photography, cinematic color grading."
-    )
-    try:
-        resp = client.models.generate_content(
-            model="gemini-3-pro-image-preview",
-            contents=prompt,
-            config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
-        )
-        for part in resp.candidates[0].content.parts:
-            if part.inline_data:
-                img = Image.open(io.BytesIO(part.inline_data.data))
-                return img.resize((W, H), Image.LANCZOS)
-    except Exception as e:
-        print(f"    사진 배경 생성 실패: {e}")
-    return None
-
-
-def generate_content_photo(client, photo_hint):
-    """Gemini로 콘텐츠 사진 프레임용 이미지 생성."""
-    prompt = (
-        f"Generate a high-quality photograph: {photo_hint}. "
-        "Professional editorial photography, well-lit, clean composition. "
-        "NO text, NO letters, NO words, NO numbers, NO watermarks. "
-        "High resolution, sharp focus, natural colors."
-    )
-    try:
-        resp = client.models.generate_content(
-            model="gemini-3-pro-image-preview",
-            contents=prompt,
-            config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
-        )
-        for part in resp.candidates[0].content.parts:
-            if part.inline_data:
-                return Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
-    except Exception as e:
-        print(f"    콘텐츠 사진 생성 실패: {e}")
-    return None
 
 
 def apply_dark_overlay(img, opacity=155):
@@ -712,33 +669,8 @@ def place_quote_widget(img, card, fonts, text_end_y, text_valign="top", headline
 
 
 # ============================================================
-# 3D 아이콘 (커버 전용)
+# 3D 아이콘 (커버 전용, 로컬 이미지 기반)
 # ============================================================
-def generate_3d_icon(client, icon_hint):
-    """Gemini로 3D 아이콘 생성."""
-    prompt = (
-        f"Generate a single 3D rendered glossy icon: {icon_hint}. "
-        "Style: Modern 3D rendering, glossy reflective material, subtle shadows. "
-        "Color palette: dark red, crimson, warm orange, subtle gold highlights. "
-        "The icon should be centered, taking about 60% of the image area. "
-        "Background MUST be PURE BLACK (#000000), completely solid black. "
-        "NO text, NO letters, NO words, NO numbers anywhere. "
-        "Professional quality, clean minimal 3D design."
-    )
-    try:
-        resp = client.models.generate_content(
-            model="gemini-3-pro-image-preview",
-            contents=prompt,
-            config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
-        )
-        for part in resp.candidates[0].content.parts:
-            if part.inline_data:
-                return Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
-    except Exception as e:
-        print(f"    아이콘 생성 실패: {e}")
-    return None
-
-
 def screen_blend(base, layer):
     """스크린 블렌드."""
     return ImageChops.invert(
@@ -1030,11 +962,179 @@ def render_cta(img, card, fonts):
 
 
 # ============================================================
+# Mono 스타일 — 독백 포맷 (순검정 배경 + 문단)
+# ============================================================
+MONO_TITLE_X = 76          # 108 - 3% of W (-32)
+MONO_TITLE_Y = 870         # 레퍼런스 기준 하단 1/3 라인
+MONO_HL_PAD_X = 14         # 줄별 하이라이트 좌우 패딩
+MONO_HL_PAD_Y_TOP = 2      # 상단 패딩
+MONO_HL_PAD_Y_BOT = 4      # 하단 패딩
+
+
+def render_mono_cover(img, card, fonts):
+    """Mono 커버 — 배경 이미지 위에 줄별 레드 하이라이트 + 흰색 타이틀."""
+    # 상단 오버레이 없음 (원본 밝기 유지) — 하단 그라데이션만 적용
+    # 하단 그라데이션 오버레이 (타이틀 주변 ~ 바닥)
+    grad = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    g_draw = ImageDraw.Draw(grad)
+    grad_start = MONO_TITLE_Y - 150
+    for gy in range(max(0, grad_start), H):
+        alpha = min(int((gy - grad_start) / 350 * 200), 200)
+        g_draw.line([(0, gy), (W, gy)], fill=(0, 0, 0, alpha))
+    img = Image.alpha_composite(img.convert("RGBA"), grad).convert("RGB")
+    draw = ImageDraw.Draw(img)
+
+    f_title = fonts["mono_title"]
+    title = card.get("title", "")
+    lines = [ln for ln in title.split("\n") if ln.strip() != ""]
+
+    lh = line_h(f_title)
+    sp = int(lh * 0.98)
+
+    hl_color = COLORS["accent"]
+    text_color = (255, 255, 255)
+
+    # 각 줄마다 텍스트 폭만큼 레드 하이라이트 + 흰색 텍스트
+    for i, line in enumerate(lines):
+        clean = strip_accent(line)
+        if not clean:
+            continue
+        lw = text_w(clean, f_title)
+        ly = MONO_TITLE_Y + i * sp
+        # 줄별 레드 하이라이트 (텍스트 근처만)
+        draw.rectangle(
+            [(MONO_TITLE_X - MONO_HL_PAD_X, ly - MONO_HL_PAD_Y_TOP),
+             (MONO_TITLE_X + lw + MONO_HL_PAD_X, ly + lh + MONO_HL_PAD_Y_BOT)],
+            fill=hl_color,
+        )
+        # 흰색 텍스트
+        draw.text((MONO_TITLE_X, ly), clean, font=f_title, fill=text_color)
+
+    return img
+
+
+def render_mono_content(img, card, fonts):
+    """Mono 콘텐츠/CTA — 순검정 위에 문단 단위 텍스트."""
+    draw = ImageDraw.Draw(img)
+
+    f_body = fonts["mono_body"]
+    f_caption = fonts["mono_caption"]
+
+    body_sp = int(line_h(f_body) * 1.18)  # 한 문단 내 줄 간격 (레퍼런스 기준)
+    para_gap = int(line_h(f_body) * 0.75)  # 문단 사이 공백 (1줄 크기 이하로 타이트)
+
+    body_text = card.get("body", "")
+    # 빈 줄(\n\n)로 문단 분리
+    paragraphs = [p for p in re.split(r"\n\s*\n", body_text) if p.strip()]
+
+    source = card.get("source")
+    source_sp = int(line_h(f_caption) * 1.35)
+
+    # 전체 높이 계산 (각 문단의 줄 수 × body_sp + 문단 사이 gap)
+    max_w = W - 2 * PAD
+    total_h = 0
+    para_heights = []
+    for p in paragraphs:
+        lines = _count_wrapped_lines(p, f_body, max_w)
+        h = lines * body_sp
+        para_heights.append(h)
+        total_h += h
+    total_h += para_gap * max(len(paragraphs) - 1, 0)
+    if source:
+        total_h += 40 + source_sp  # gap + 1줄 캡션
+
+    # 수직 정렬
+    text_valign = card.get("text_valign", "middle")
+    profile_top = get_profile_top_y()
+    if text_valign == "top":
+        sy = SAFE_TOP + 80
+    elif text_valign == "bottom":
+        sy = profile_top - 60 - total_h
+    else:  # middle
+        sy = SAFE_TOP + (SAFE_H - total_h) // 2
+
+    text_align = card.get("text_align", "left")
+    y = sy
+    for i, p in enumerate(paragraphs):
+        y = wrap_and_draw(
+            draw, p, PAD, y, f_body, body_sp,
+            COLORS["white"], COLORS["accent_bright"],
+            align=text_align,
+        )
+        if i < len(paragraphs) - 1:
+            y += para_gap
+
+    if source:
+        y += 40
+        wrap_and_draw(
+            draw, f"출처: {source}", PAD, y, f_caption, source_sp,
+            COLORS["source_gray"], COLORS["source_gray"],
+            align=text_align,
+        )
+
+    return img
+
+
+def _count_wrapped_lines(text, font, max_w):
+    """wrap_and_draw가 실제로 그릴 줄 수 계산 (높이 미리 계산용)."""
+    total = 0
+    for raw_line in text.split("\n"):
+        if not raw_line.strip():
+            total += 0.5  # 빈 줄은 절반 높이 (wrap_and_draw 동작과 일치)
+            continue
+        clean = strip_accent(raw_line)
+        if text_w(clean, font) <= max_w:
+            total += 1
+        else:
+            words = clean.split(" ")
+            cur = ""
+            lines = 0
+            for w in words:
+                test = f"{cur} {w}".strip() if cur else w
+                if text_w(test, font) <= max_w or not cur:
+                    cur = test
+                else:
+                    lines += 1
+                    cur = w
+            if cur:
+                lines += 1
+            total += lines
+    return max(int(total + 0.99), 1)
+
+
+# ============================================================
 # 카드 렌더링 메인
 # ============================================================
 def render_card(card, idx, total, fonts, assets):
     card_type = card.get("type", "content")
     photo = assets.get("photos", {}).get(idx)
+    style = card.get("style", "glow")
+
+    # ---- Mono 스타일 분기 (독백 포맷) ----
+    if style == "mono":
+        if card_type == "cover":
+            if photo:
+                img = photo.copy()  # 원본 사진 그대로 (시프트 없음)
+            else:
+                img = create_black_bg()
+            img = render_mono_cover(img, card, fonts)
+            # 커버는 프로필 footer 없이 풀블리드 유지 (레퍼런스 일치)
+            return img
+        else:
+            img = create_black_bg()
+            # 상단 사진 슬롯 (photo 필드, 콘텐츠 사진)
+            content_photo = assets.get("content_photos", {}).get(idx)
+            if content_photo:
+                ta = card.get("text_align", "left")
+                tv = card.get("text_valign", "middle")
+                pp = card.get("photo_position")
+                img = place_content_photo(img, content_photo, ta, tv, pp)
+            img = render_mono_content(img, card, fonts)
+        draw = ImageDraw.Draw(img)
+        draw_common(img, draw, idx, total, fonts)
+        return img
+
+    # ---- 기존 glow 스타일 ----
     use_rounded = card.get("bg_image") is not None and photo is not None
 
     if card_type == "cover":
@@ -1124,18 +1224,10 @@ def load_photo_image(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="카드뉴스 PNG 생성기 v4")
+    parser = argparse.ArgumentParser(description="카드뉴스 PNG 생성기 (코드 전용)")
     parser.add_argument("--input", required=True, help="카드 데이터 JSON 파일 경로")
     parser.add_argument("--output-dir", help="출력 폴더 (미지정 시 자동 생성)")
     args = parser.parse_args()
-
-    load_dotenv()
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        print("Error: GEMINI_API_KEY가 .env 파일에 없습니다.")
-        sys.exit(1)
-
-    client = genai.Client(api_key=api_key)
 
     with open(args.input, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -1179,19 +1271,10 @@ def main():
             else:
                 print("  → 실패")
         elif card.get("photo_hint") and card_type != "cover":
-            # photo_hint는 빈 프레임으로 대체 (렌더링 시 처리)
+            # photo_hint는 빈 플레이스홀더 프레임으로 렌더링됨
             print(f"빈 프레임 예약 (카드 {i + 1}): {card['photo_hint']}")
-            continue
-            # 아래 Gemini 생성 코드 스킵
-            print(f"콘텐츠 사진 생성 중 (카드 {i + 1}): {card['photo_hint']}")
-            p_img = generate_content_photo(client, card["photo_hint"])
-            if p_img:
-                assets["content_photos"][i] = p_img
-                print("  → 완료")
-            else:
-                print("  → 실패")
 
-        # bg_image 필드: 로컬 이미지 우선 사용
+        # bg_image 필드: 로컬 이미지를 배경으로 사용
         if card.get("bg_image"):
             img_path = card["bg_image"]
             if not os.path.isabs(img_path):
@@ -1199,26 +1282,7 @@ def main():
             print(f"로컬 이미지 로드 중 (카드 {i + 1}): {img_path}")
             local_img = load_local_image(img_path)
             if local_img:
-                if card_type == "cover":
-                    assets["photos"][i] = local_img
-                else:
-                    assets["photos"][i] = local_img
-                print("  → 완료")
-            else:
-                print("  → 실패 (폴백)")
-        elif card_type == "cover" and card.get("icon_hint"):
-            print(f"3D 아이콘 생성 중 (카드 {i + 1})...")
-            icon = generate_3d_icon(client, card["icon_hint"])
-            if icon:
-                assets["icons"][i] = icon
-                print("  → 완료")
-            else:
-                print("  → 실패")
-        elif card_type != "cover" and card.get("bg_hint"):
-            print(f"사진 배경 생성 중 (카드 {i + 1})...")
-            photo = generate_photo_bg(client, card["bg_hint"])
-            if photo:
-                assets["photos"][i] = photo
+                assets["photos"][i] = local_img
                 print("  → 완료")
             else:
                 print("  → 실패 (글로우 폴백)")
