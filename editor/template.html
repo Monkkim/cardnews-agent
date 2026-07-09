@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>__DOC_TITLE__ — 카드뉴스 편집기</title>
+<style id="font-css"></style>
+<style id="card-css">
+/* ============ 카드 공통 (내보내기에 포함되는 CSS) ============ */
+.card {
+  width: 1080px; height: 1350px;
+  position: relative; overflow: hidden;
+  font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  box-sizing: border-box;
+  transform: scale(var(--zoom, 1)); transform-origin: 0 0;
+  display: flex; flex-direction: column;
+}
+.card *, .card *::before, .card *::after { box-sizing: border-box; }
+.card [contenteditable] { outline: none; white-space: pre-wrap; }
+.card img.img-slot { cursor: grab; }
+.card .ac { color: var(--c-em); }
+.card .bd { color: var(--c-fg); font-weight: 800; }
+
+/* ============ COVER — mono 커버 (사진 + 하단 그라데이션 + 줄별 하이라이트) ============ */
+.card.cover { padding: 0; background: #000; display: block; }
+.cover .cv-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+.cover .cv-bg.empty {
+  display: flex; align-items: center; justify-content: center;
+  background: #131313; color: #777; font-size: 30px;
+}
+.cover .cv-grad {
+  position: absolute; left: 0; right: 0; top: 720px; bottom: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0.78) 350px, rgba(0,0,0,0.78) 100%);
+  pointer-events: none;
+}
+.cover .cv-title {
+  position: absolute; left: 76px; top: 851px; max-width: 930px;
+  font-size: 102px; font-weight: 800; line-height: 1.38;
+  letter-spacing: -0.01em; color: #FFFFFF;
+}
+.cover .cv-title .hl {
+  background: var(--cv-hl, #BE2323);
+  padding: 2px 14px 6px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* ============ FEATURE(터미널 패밀리) — 오렌지/테라코타 정보 카드 ============ */
+.card.feature {
+  background: radial-gradient(140% 100% at 50% 20%, var(--c-bg) 55%, var(--c-bg-deep) 130%);
+  color: var(--c-fg);
+  padding: 90px 84px 70px;
+}
+.feature .f-credit {
+  font-size: 26px; font-weight: 600; letter-spacing: 0.35em;
+  color: var(--c-dim); text-transform: uppercase;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  display: flex; gap: 0;
+}
+.feature .f-badge-row { margin-top: 54px; display: flex; align-items: center; }
+.feature .f-badge {
+  display: inline-block;
+  background: var(--c-badge-bg); color: var(--c-badge-fg);
+  padding: 20px 36px; border-radius: 16px;
+  font-size: 30px; font-weight: 800; letter-spacing: 0.14em;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+}
+.feature .f-tick { color: var(--c-dim); font-size: 34px; font-weight: 700; padding: 0 18px; }
+.feature .f-headline {
+  margin-top: 64px;
+  font-size: 82px; font-weight: 800; line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: var(--c-fg);
+  text-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+.feature .f-headline .ac { color: var(--c-em); }
+.feature .f-body {
+  margin-top: 60px;
+  font-size: 38px; font-weight: 500; line-height: 1.55;
+  color: var(--c-fg-soft);
+  max-width: 900px;
+}
+.feature .f-body .bd { color: var(--c-fg); font-weight: 800; }
+.feature .f-term {
+  margin-top: auto; margin-bottom: 96px;
+  background: var(--c-panel); border-radius: 22px;
+  padding: 38px 46px 44px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.32);
+  position: relative;
+}
+.feature .f-term::before, .feature .f-term::after {
+  content: ''; position: absolute; width: 44px; height: 44px; opacity: 0.55;
+}
+.feature .f-term::before {
+  top: 14px; right: 14px;
+  border-top: 3px dashed var(--c-accent); border-right: 3px dashed var(--c-accent);
+}
+.feature .f-term::after {
+  bottom: 14px; left: 14px;
+  border-bottom: 3px dashed var(--c-accent); border-left: 3px dashed var(--c-accent);
+}
+.feature .t-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+.feature .t-bar .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.feature .t-bar .dot.r { background: #E0604F; }
+.feature .t-bar .dot.y { background: #E8B84F; }
+.feature .t-bar .dot.g { background: #7BB662; }
+.feature .t-title {
+  margin-left: 14px;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  font-size: 26px; letter-spacing: 0.12em; color: var(--c-panel-dim);
+}
+.feature .t-line {
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  font-size: 28px; line-height: 1.75; color: var(--c-panel-fg);
+}
+.feature .t-line.acc { color: var(--c-accent); font-weight: 700; }
+.feature .f-foot {
+  position: absolute; left: 84px; right: 84px; bottom: 56px;
+  display: flex; justify-content: space-between;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  font-size: 24px; letter-spacing: 0.3em; color: var(--c-dim);
+}
+/* --- 레이아웃 변형: 터미널 위 --- */
+.feature.lay-terminal-top .f-term { margin-top: 64px; margin-bottom: 0; }
+.feature.lay-terminal-top .f-body { margin-top: auto; margin-bottom: 110px; }
+/* --- 레이아웃 변형: 텍스트만 --- */
+.feature.lay-text-only .f-headline { margin-top: 110px; font-size: 96px; line-height: 1.18; }
+.feature.lay-text-only .f-body { margin-top: 90px; font-size: 44px; line-height: 1.7; }
+/* --- 레이아웃 변형: 터미널 크게 --- */
+.feature.lay-terminal-hero .f-headline { font-size: 62px; margin-top: 56px; }
+.feature.lay-terminal-hero .f-term { margin-top: 72px; margin-bottom: 0; zoom: 1.14; }
+.feature.lay-terminal-hero .f-term .t-line { font-size: 31px; }
+.feature.lay-terminal-hero .f-body { margin-top: auto; margin-bottom: 110px; font-size: 32px; }
+
+/* ============ LIST(미니멀 패밀리) — 크림 배경 스킬/리스트 카드 ============ */
+.card.list {
+  background: var(--c-paper);
+  color: var(--c-paper-ink);
+  padding: 76px 84px 84px;
+}
+.list .l-meta {
+  display: flex; justify-content: space-between;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  font-size: 25px; font-weight: 600; letter-spacing: 0.28em;
+  color: var(--c-paper-dim); text-transform: uppercase;
+}
+.list .l-num {
+  margin-top: 64px;
+  width: 128px; height: 128px;
+  display: flex; align-items: center; justify-content: center;
+  background-size: contain; background-repeat: no-repeat; background-position: center;
+  font-size: 56px; font-weight: 800; color: var(--c-paper);
+}
+.list .l-title {
+  margin-top: 44px;
+  font-size: 150px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.02;
+  color: var(--c-paper-ink);
+}
+.list .l-sub {
+  margin-top: 26px;
+  font-style: italic;
+  font-size: 46px; font-weight: 500; color: var(--c-warm);
+}
+.list .l-label {
+  margin-top: 54px;
+  font-size: 30px; font-weight: 800; letter-spacing: 0.06em;
+  color: var(--c-warm); text-transform: uppercase;
+}
+.list .l-mono {
+  margin-top: 14px;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  font-size: 27px; color: var(--c-paper-dim); letter-spacing: 0.04em;
+}
+.list .l-bottom {
+  margin-top: auto;
+  display: flex; align-items: flex-end; gap: 40px;
+}
+.list .l-panel {
+  flex: 1;
+  background: var(--c-navy); border-radius: 30px;
+  padding: 52px 56px;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.18);
+}
+.list .l-heading {
+  font-size: 35px; font-weight: 800; color: var(--c-panel-fg);
+  margin-bottom: 28px;
+}
+.list .l-bullets { list-style: none; margin: 0; padding: 0; }
+.list .l-bullets li {
+  position: relative; padding-left: 42px;
+  font-size: 32px; font-weight: 600; line-height: 1.45;
+  color: var(--c-panel-fg); margin-bottom: 22px;
+}
+.list .l-bullets li:last-child { margin-bottom: 0; }
+.list .l-bullets li::before {
+  content: ''; position: absolute; left: 4px; top: 16px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--c-warm);
+}
+.list .l-art { width: 340px; max-height: 420px; object-fit: contain; flex: none; }
+.list .l-art.empty {
+  height: 340px; border: 3px dashed var(--c-paper-dim); border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c-paper-dim); font-size: 26px;
+}
+
+/* ============ EDITORIAL(미니멀 패밀리) — 크림 대형 타이포 + 목업 ============ */
+.card.editorial {
+  background: var(--c-paper);
+  color: var(--c-paper-ink);
+  padding: 84px 84px 70px;
+}
+.editorial .e-meta {
+  display: flex; align-items: center; gap: 22px;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  font-size: 25px; font-weight: 600; letter-spacing: 0.28em;
+  text-transform: uppercase; color: var(--c-warm);
+}
+.editorial .e-num { font-size: 46px; font-weight: 800; letter-spacing: 0.02em; color: var(--c-warm); }
+.editorial .e-star { font-size: 26px; }
+.editorial .e-rule { flex: 1; height: 2px; background: rgba(0,0,0,0.14); }
+.editorial .e-tag2 { color: var(--c-paper-dim); }
+.editorial .e-headline {
+  margin-top: 72px;
+  font-size: 92px; font-weight: 700; line-height: 1.2;
+  letter-spacing: -0.02em; color: var(--c-paper-ink);
+}
+.editorial .e-headline .ac { color: var(--c-warm); font-style: italic; font-weight: 600; }
+.editorial .e-sub {
+  margin-top: 46px;
+  font-size: 40px; font-weight: 500; font-style: italic; line-height: 1.5;
+  color: var(--c-paper-dim);
+}
+.editorial .e-media {
+  margin-top: auto; margin-bottom: 100px;
+  width: 100%; max-height: 560px; object-fit: contain;
+  border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.14);
+  display: block;
+}
+.editorial .e-media.empty {
+  height: 470px; border: 3px dashed var(--c-paper-dim); border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c-paper-dim); font-size: 28px; box-shadow: none;
+}
+.editorial .e-foot {
+  position: absolute; left: 84px; right: 84px; bottom: 50px;
+  display: flex; align-items: center; gap: 14px;
+  font-size: 27px; font-style: italic; color: var(--c-paper-dim);
+}
+.editorial .e-foot .e-star2 { color: var(--c-warm); font-style: normal; }
+.editorial .e-page {
+  margin-left: auto; font-style: normal; letter-spacing: 0.22em;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace; font-size: 24px;
+}
+
+/* ============ CLEAN(클린 패밀리) — 상단 이미지 + 블랙 패널 ============ */
+.card.clean { padding: 0; background: #0B0B0B; color: #FFFFFF; }
+.clean .cl-chip {
+  position: absolute; top: 34px; left: 36px; z-index: 3;
+  background: rgba(0,0,0,0.55); color: #EDEDED;
+  border-radius: 999px; padding: 10px 26px;
+  font-size: 24px; font-weight: 700; letter-spacing: 0.04em;
+}
+.clean .cl-media { width: 100%; height: 700px; object-fit: cover; flex: none; display: block; }
+.clean .cl-media.empty {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--c-bg), var(--c-bg-deep));
+  color: rgba(255,255,255,0.72); font-size: 30px;
+}
+.clean .cl-panel { flex: 1; background: #0B0B0B; padding: 100px 84px 70px; position: relative; }
+.clean .cl-num {
+  position: absolute; top: -44px; left: 84px;
+  width: 88px; height: 88px; border-radius: 50%;
+  background: var(--c-warm); color: var(--c-badge-fg);
+  font-size: 42px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.clean .cl-headline {
+  font-size: 66px; font-weight: 800; line-height: 1.3;
+  letter-spacing: -0.01em; color: #FFFFFF;
+}
+.clean .cl-headline .ac { color: var(--c-accent); }
+.clean .cl-body {
+  margin-top: 54px;
+  font-size: 34px; font-weight: 500; line-height: 1.8;
+  color: #D6D6D6;
+}
+.clean .cl-body .ac { color: var(--c-accent); font-weight: 700; }
+.clean .cl-body .bd { color: #FFFFFF; font-weight: 800; }
+
+/* ============ CTA_DARK — 다크 중앙 타이포 카드 (패밀리 공용) ============ */
+.card.cta {
+  background: radial-gradient(110% 85% at 50% 42%, var(--c-cta-glow) 0%, var(--c-cta-bg) 78%);
+  color: var(--c-fg);
+  padding: 90px 84px;
+  align-items: center; text-align: center;
+}
+.cta .c-label {
+  margin-top: 210px;
+  display: flex; align-items: center; gap: 20px; justify-content: center;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  font-size: 30px; font-weight: 700; letter-spacing: 0.38em;
+  color: var(--c-accent); text-transform: uppercase;
+}
+.cta .c-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--c-accent); flex: none; }
+.cta .c-title {
+  margin-top: 90px;
+  font-size: 118px; font-weight: 900; line-height: 1.08;
+  letter-spacing: -0.01em; color: var(--c-cta-fg);
+}
+.cta .c-title .ac { color: var(--c-accent); }
+.cta .c-body {
+  margin-top: 90px;
+  font-size: 46px; font-weight: 600; line-height: 1.5;
+  color: var(--c-cta-fg); max-width: 860px;
+}
+.cta .c-foot {
+  margin-top: auto; margin-bottom: 60px;
+  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
+  font-size: 27px; letter-spacing: 0.18em; color: var(--c-cta-dim);
+}
+</style>
+<style id="ui-css">
+/* ============ 편집기 UI (내보내기 제외) ============ */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #17181C; color: #E8E8EC;
+  font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+}
+#toolbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  background: #1F2127; border-bottom: 1px solid #2E3138;
+  padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+#toolbar h1 { font-size: 15px; margin: 0 14px 0 0; font-weight: 800; }
+.btn {
+  background: #2E3138; color: #E8E8EC; border: 1px solid #3D4048;
+  border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+}
+.btn:hover { background: #3A3D45; }
+.btn.primary { background: #C15F3C; border-color: #C15F3C; color: #fff; }
+.btn.primary:hover { background: #D06B46; }
+.btn.fam.on, .btn.al.on { background: #C15F3C; border-color: #C15F3C; color: #fff; }
+.theme-chip {
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; padding: 0;
+}
+.theme-chip.on { border-color: #fff; }
+.color-set { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #9CA0A8; }
+.color-set input[type=color] { width: 26px; height: 26px; border: none; padding: 0; background: none; cursor: pointer; }
+label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center; gap: 8px; }
+#cards { padding: 130px 380px 120px 40px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
+.slot { position: relative; }
+.slot-tools {
+  display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
+}
+.slot-tools .idx { font-size: 13px; font-weight: 700; color: #9CA0A8; margin-right: 4px; }
+.slot-tools select {
+  background: #2E3138; color: #E8E8EC; border: 1px solid #3D4048;
+  border-radius: 6px; padding: 5px 8px; font-size: 12px; font-family: inherit;
+}
+.card-scale { overflow: hidden; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+.card [contenteditable]:hover { box-shadow: 0 0 0 2px rgba(120,180,255,0.5); border-radius: 4px; }
+.card [contenteditable].sel { box-shadow: 0 0 0 3px #4D9FFF; border-radius: 4px; }
+.card .img-slot { cursor: pointer; }
+.card .img-slot:hover { outline: 3px dashed rgba(120,180,255,0.8); outline-offset: 4px; }
+/* ---- 와이어프레임 오버레이 ---- */
+#wire { position: absolute; z-index: 70; border: 2px solid #4D9FFF; pointer-events: none; display: none; }
+#wire .wh { position: absolute; pointer-events: auto; background: #fff; border: 2px solid #4D9FFF; border-radius: 3px; }
+#wire .wh.c { width: 14px; height: 14px; }
+#wire .wh.nw { left: -8px; top: -8px; cursor: nwse-resize; }
+#wire .wh.ne { right: -8px; top: -8px; cursor: nesw-resize; }
+#wire .wh.sw { left: -8px; bottom: -8px; cursor: nesw-resize; }
+#wire .wh.se { right: -8px; bottom: -8px; cursor: nwse-resize; }
+#wire .wh.eg { width: 10px; height: 28px; top: 50%; margin-top: -14px; }
+#wire .wh.e { right: -6px; cursor: ew-resize; }
+#wire .wh.w { left: -6px; cursor: ew-resize; }
+#wire .wh.mv {
+  left: 50%; top: -38px; transform: translateX(-50%);
+  width: 28px; height: 28px; border-radius: 50%; cursor: move;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; color: #4D9FFF; font-weight: 800;
+}
+#panel {
+  position: fixed; top: 64px; right: 0; bottom: 0; width: 340px; z-index: 40;
+  background: #1F2127; border-left: 1px solid #2E3138;
+  padding: 20px; overflow-y: auto;
+}
+#panel h2 { font-size: 13px; margin: 0 0 12px; color: #9CA0A8; text-transform: uppercase; letter-spacing: 0.08em; }
+#panel .grp { margin-bottom: 26px; }
+#panel .row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; }
+#panel .row label { width: 62px; color: #9CA0A8; flex: none; font-size: 12px; }
+#panel .row input[type=range] { flex: 1; }
+#panel .row .val { width: 52px; text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+#panel .row input[type=color] { width: 34px; height: 28px; border: none; background: none; padding: 0; cursor: pointer; }
+#panel .hint { font-size: 12px; color: #6C7078; line-height: 1.6; }
+#panel .btn { margin: 2px 4px 2px 0; }
+input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <h1>카드뉴스 편집기</h1>
+  <span style="font-size:12px;color:#9CA0A8">스타일</span>
+  <button class="btn fam" data-fam="terminal" title="테라코타 배경 + 터미널 위젯">1 터미널</button>
+  <button class="btn fam" data-fam="minimal" title="크림 배경 미니멀">2 미니멀</button>
+  <button class="btn fam" data-fam="clean" title="상단 이미지 + 블랙 패널">3 클린</button>
+  <span style="font-size:12px;color:#9CA0A8;margin-left:8px">테마</span>
+  <button class="theme-chip" data-theme="claude" style="background:#A65A33" title="클로드 오렌지"></button>
+  <button class="theme-chip" data-theme="bw" style="background:linear-gradient(135deg,#111 50%,#eee 50%)" title="블랙&화이트"></button>
+  <button class="theme-chip" data-theme="red" style="background:#BE2323" title="레드"></button>
+  <span class="color-set">배경 <input type="color" id="cBg"></span>
+  <span class="color-set">액센트 <input type="color" id="cAccent"></span>
+  <span class="color-set">강조 <input type="color" id="cEm"></span>
+  <label class="zoom">줌 <input type="range" id="zoom" min="0.2" max="0.7" step="0.05" value="0.4"></label>
+  <span style="flex:1"></span>
+  <button class="btn" id="addCard">+ 카드 추가</button>
+  <button class="btn" id="exportJson">JSON 내보내기</button>
+  <button class="btn" id="resetAll">원본으로 초기화</button>
+  <button class="btn primary" id="downloadAll">전체 PNG 다운로드</button>
+</div>
+
+<div id="cards"></div>
+
+<div id="wire">
+  <div class="wh mv" data-h="mv" title="드래그로 이동">✥</div>
+  <div class="wh c nw" data-h="nw"></div>
+  <div class="wh c ne" data-h="ne"></div>
+  <div class="wh c sw" data-h="sw"></div>
+  <div class="wh c se" data-h="se"></div>
+  <div class="wh eg e" data-h="e"></div>
+  <div class="wh eg w" data-h="w"></div>
+</div>
+
+<div id="panel">
+  <div class="grp" id="pText" style="display:none">
+    <h2>선택한 텍스트</h2>
+    <div class="row"><label>크기</label><input type="range" id="fSize" min="14" max="220" step="1"><span class="val" id="fSizeV"></span></div>
+    <div class="row"><label>굵기</label><input type="range" id="fWeight" min="100" max="900" step="25"><span class="val" id="fWeightV"></span></div>
+    <div class="row"><label>자간</label><input type="range" id="fLs" min="-0.05" max="0.5" step="0.01"><span class="val" id="fLsV"></span></div>
+    <div class="row"><label>행간</label><input type="range" id="fLh" min="0.9" max="2.2" step="0.05"><span class="val" id="fLhV"></span></div>
+    <div class="row"><label>정렬</label>
+      <button class="btn al" data-ta="left">좌</button>
+      <button class="btn al" data-ta="center">중</button>
+      <button class="btn al" data-ta="right">우</button>
+    </div>
+    <div class="row"><label>색상</label><input type="color" id="fColor"><button class="btn" id="fColorReset">기본색</button></div>
+    <div class="row">
+      <button class="btn" id="mkAccent">선택영역 강조색</button>
+      <button class="btn" id="mkBold">선택영역 볼드</button>
+    </div>
+    <div class="row"><button class="btn" id="fReset">이 요소 스타일/배치 초기화</button></div>
+    <div id="pTermLine" style="display:none">
+      <h2>터미널 라인</h2>
+      <div class="row">
+        <button class="btn" id="tAccent">액센트 토글</button>
+        <button class="btn" id="tAddLine">줄 추가</button>
+        <button class="btn" id="tDelLine">줄 삭제</button>
+      </div>
+    </div>
+    <div id="pBullet" style="display:none">
+      <h2>불릿</h2>
+      <div class="row">
+        <button class="btn" id="bAdd">불릿 추가</button>
+        <button class="btn" id="bDel">불릿 삭제</button>
+      </div>
+    </div>
+  </div>
+  <div class="grp">
+    <h2>사용법</h2>
+    <div class="hint">
+      · 텍스트를 클릭하면 바로 수정할 수 있어요<br>
+      · 클릭하면 파란 와이어프레임 박스가 떠요:<br>
+      &nbsp;&nbsp;— 위 ✥ 드래그 = 위치 이동<br>
+      &nbsp;&nbsp;— 모서리 드래그 = 글자까지 확대/축소<br>
+      &nbsp;&nbsp;— 좌우 엣지 드래그 = 박스 폭만 조절<br>
+      · 텍스트 선택 후 오른쪽 슬라이더로 크기/굵기<br>
+      · 이미지는 <b>더블클릭</b>으로 교체해요<br>
+      · 상단 [스타일]로 전체 스타일, 카드 위 셀렉트로 카드별 레이아웃 변경<br>
+      · 편집 내용은 자동 저장돼요 (이 브라우저에)
+    </div>
+  </div>
+</div>
+
+<input type="file" id="filePick" accept="image/*">
+
+<script>
+// ============ 빌드 시 주입되는 데이터 ============
+const EMBED = __CARDS_JSON__;
+const FONT_B64 = "__FONT_B64__";
+
+// ============ 폰트 등록 ============
+const fontCss = FONT_B64 && FONT_B64 !== "" && !FONT_B64.startsWith("__")
+  ? `@font-face{font-family:'Pretendard';src:url("data:font/ttf;base64,${FONT_B64}") format('truetype');font-weight:100 900;font-display:block;}`
+  : "";
+document.getElementById('font-css').textContent = fontCss;
+
+// ============ 스타일 패밀리 ============
+const FAMILIES = {
+  terminal: { name: '터미널', def: 'standard',
+    layouts: { standard: '기본', 'terminal-top': '터미널 위', 'text-only': '텍스트만', 'terminal-hero': '터미널 크게' } },
+  minimal: { name: '미니멀', def: 'editorial',
+    layouts: { editorial: '에디토리얼', list: '리스트' } },
+  clean: { name: '클린', def: 'clean',
+    layouts: { clean: '기본' } }
+};
+
+// ============ 테마 ============
+const THEMES = {
+  claude: {
+    bg: '#A25A35', bgDeep: '#7E4123', fg: '#F4EBDF', fgSoft: '#E3CDB9', em: '#39220F',
+    dim: 'rgba(43,25,12,0.55)', accent: '#E8935B',
+    badgeBg: '#26170C', badgeFg: '#F2E7D8',
+    panel: '#171009', panelFg: '#E5D9C9', panelDim: '#8F8272',
+    paper: '#ECE7DC', paperInk: '#181410', paperDim: '#948C7D', warm: '#BF5B2D', navy: '#1A2331',
+    ctaBg: '#140E09', ctaGlow: '#2A1D12', ctaFg: '#F2EBE0', ctaDim: '#7E7365'
+  },
+  bw: {
+    bg: '#161616', bgDeep: '#050505', fg: '#F5F5F3', fgSoft: '#C9C9C6', em: '#8E8E8A',
+    dim: 'rgba(255,255,255,0.4)', accent: '#FFFFFF',
+    badgeBg: '#F5F5F3', badgeFg: '#111111',
+    panel: '#222222', panelFg: '#EDEDEA', panelDim: '#8A8A86',
+    paper: '#F4F3F0', paperInk: '#101010', paperDim: '#8F8F8B', warm: '#1A1A1A', navy: '#161616',
+    ctaBg: '#0C0C0C', ctaGlow: '#242424', ctaFg: '#F5F5F3', ctaDim: '#7C7C78'
+  },
+  red: {
+    bg: '#8E1E1E', bgDeep: '#5C0F0F', fg: '#F6EDE6', fgSoft: '#E4C9BD', em: '#2A0D09',
+    dim: 'rgba(30,8,6,0.55)', accent: '#F0A08A',
+    badgeBg: '#230A08', badgeFg: '#F4E6DC',
+    panel: '#1A0B09', panelFg: '#E8D8CE', panelDim: '#95837B',
+    paper: '#F1ECE4', paperInk: '#191210', paperDim: '#948A83', warm: '#BE2323', navy: '#20140F',
+    ctaBg: '#120808', ctaGlow: '#2E1310', ctaFg: '#F4EAE2', ctaDim: '#82716B'
+  }
+};
+
+// ============ 상태 ============
+const LS_KEY = 'cardnews-editor:' + (EMBED.title || 'untitled');
+
+function isCoverCard(c) { return c.type === 'cover'; }
+function isCtaCard(c) { return c.style === 'cta_dark'; }
+function isBodyCard(c) { return !isCoverCard(c) && !isCtaCard(c); }
+
+// 레거시(style: feature/list) → 패밀리+레이아웃 스키마로 이관
+function migrate(s) {
+  s.theme = s.theme || {};
+  s.theme.preset = s.theme.preset || 'claude';
+  s.handle_text = s.handle_text || 'AI TUSOL';
+  if (!s.style_family || !FAMILIES[s.style_family]) {
+    const first = s.cards.find(isBodyCard);
+    s.style_family = (first && first.style === 'list') ? 'minimal' : 'terminal';
+  }
+  s.cards.forEach(c => {
+    c._ov = c._ov || {};
+    if (!isBodyCard(c)) return;
+    if (!c.layout) c.layout = c.style === 'list' ? 'list' : FAMILIES[s.style_family].def;
+  });
+  return s;
+}
+function defaultState() {
+  return migrate(JSON.parse(JSON.stringify(EMBED)));
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return migrate(JSON.parse(raw));
+  } catch (e) {}
+  return defaultState();
+}
+let state = loadState();
+let saveTimer = null;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  }, 400);
+}
+function currentTheme() {
+  const base = { ...THEMES[state.theme.preset || 'claude'] };
+  if (state.theme.bg) base.bg = state.theme.bg;
+  if (state.theme.accent) { base.accent = state.theme.accent; base.warm = state.theme.accent; }
+  if (state.theme.em) base.em = state.theme.em;
+  return base;
+}
+
+// ============ 마크업 <-> DOM ============
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function markupToHtml(str) {
+  if (str == null) return '';
+  return esc(String(str))
+    .replace(/\{accent\}/g, '<span class="ac">').replace(/\{\/accent\}/g, '</span>')
+    .replace(/\{b\}/g, '<span class="bd">').replace(/\{\/b\}/g, '</span>')
+    .replace(/\n/g, '<br>');
+}
+function domToMarkup(el) {
+  let out = '';
+  el.childNodes.forEach(n => {
+    if (n.nodeType === 3) out += n.textContent;
+    else if (n.nodeName === 'BR') out += '\n';
+    else if (n.nodeType === 1) {
+      const inner = domToMarkup(n);
+      if (n.classList.contains('ac')) out += '{accent}' + inner + '{/accent}';
+      else if (n.classList.contains('bd') || n.nodeName === 'B' || n.nodeName === 'STRONG') out += '{b}' + inner + '{/b}';
+      else if (n.nodeName === 'DIV' || n.nodeName === 'P') out += '\n' + inner;
+      else out += inner;
+    }
+  });
+  return out;
+}
+
+// ============ 상태 경로 접근 ============
+function getPath(obj, path) {
+  return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+function setPath(obj, path, val) {
+  const keys = path.split('.');
+  let o = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (o[keys[i]] == null) o[keys[i]] = /^\d+$/.test(keys[i+1]) ? [] : {};
+    o = o[keys[i]];
+  }
+  o[keys[keys.length - 1]] = val;
+}
+
+// ============ 꽃모양 넘버 뱃지 ============
+function scallopDataURI(fill) {
+  const n = 12, R = 60, cx = 64, cy = 64;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2;
+    const a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+    const x0 = (cx + R * Math.cos(a0)).toFixed(2), y0 = (cy + R * Math.sin(a0)).toFixed(2);
+    const x1 = (cx + R * Math.cos(a1)).toFixed(2), y1 = (cy + R * Math.sin(a1)).toFixed(2);
+    const chord = Math.hypot(x1 - x0, y1 - y0);
+    const ar = (chord * 0.62).toFixed(2);
+    if (i === 0) d += `M${x0} ${y0}`;
+    d += `A${ar} ${ar} 0 0 1 ${x1} ${y1}`;
+  }
+  d += 'Z';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path d="${d}" fill="${fill}"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+// ============ 카드 렌더링 ============
+function applyThemeVars(el) {
+  const t = currentTheme();
+  const map = {
+    '--c-bg': t.bg, '--c-bg-deep': t.bgDeep, '--c-fg': t.fg, '--c-fg-soft': t.fgSoft,
+    '--c-em': t.em, '--c-dim': t.dim, '--c-accent': t.accent,
+    '--c-badge-bg': t.badgeBg, '--c-badge-fg': t.badgeFg,
+    '--c-panel': t.panel, '--c-panel-fg': t.panelFg, '--c-panel-dim': t.panelDim,
+    '--c-paper': t.paper, '--c-paper-ink': t.paperInk, '--c-paper-dim': t.paperDim,
+    '--c-warm': t.warm, '--c-navy': t.navy,
+    '--c-cta-bg': t.ctaBg, '--c-cta-glow': t.ctaGlow, '--c-cta-fg': t.ctaFg, '--c-cta-dim': t.ctaDim
+  };
+  for (const k in map) el.style.setProperty(k, map[k]);
+}
+
+// ed(): 편집 가능한 텍스트 블록. wire=false면 와이어프레임 대상에서 제외
+function ed(cls, bind, html, markup, wire) {
+  const w = wire === false ? '' : ' data-wire="1"';
+  return `<div class="${cls}" data-bind="${bind}"${markup ? ' data-markup="1"' : ''}${w} contenteditable="true">${html}</div>`;
+}
+function pageLabel(i, total) {
+  const p = String(i + 1).padStart(2, '0'), t = String(total).padStart(2, '0');
+  return `${p} OF ${t}`;
+}
+function pageSpan(card, i, total) {
+  return `<span data-bind="page_label" contenteditable="true">${esc(card.page_label || pageLabel(i, total))}</span>`;
+}
+
+function renderCover(card, i, total) {
+  const bg = card.bg_image
+    ? `<img class="cv-bg img-slot" data-img="bg_image" src="${card.bg_image}">`
+    : `<div class="cv-bg empty img-slot" data-img="bg_image">배경 사진 업로드 (더블클릭)</div>`;
+  return `<div class="card cover" style="--cv-hl:${card.accent_color || '#BE2323'}">
+    ${bg}
+    <div class="cv-grad"></div>
+    <div class="cv-title" data-bind="title" data-markup="1" data-wire="1" contenteditable="true"><span class="hl">${markupToHtml(card.title || '')}</span></div>
+  </div>`;
+}
+
+function renderFeature(card, i, total) {
+  const layout = card.layout || 'standard';
+  const term = card.terminal || { title: '', lines: [] };
+  const lines = (term.lines || []).map((l, li) =>
+    `<div class="t-line${l.accent ? ' acc' : ''}" data-bind="terminal.lines.${li}.text" data-termline="${li}" contenteditable="true">${markupToHtml(l.text)}</div>`
+  ).join('');
+  const termHtml = layout === 'text-only' ? '' : `<div class="f-term" data-wirekey="__term">
+      <div class="t-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>${ed('t-title', 'terminal.title', markupToHtml(term.title || ''), false, false)}</div>
+      <div class="t-lines">${lines}</div>
+    </div>`;
+  const head = ed('f-headline', 'headline', markupToHtml(card.headline || ''), true);
+  const body = ed('f-body', 'body', markupToHtml(card.body || ''), true);
+  const mid = (layout === 'terminal-top' || layout === 'terminal-hero')
+    ? head + termHtml + body
+    : head + body + termHtml;
+  return `<div class="card feature lay-${layout}">
+    <div class="f-credit"><span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span><span>&nbsp;·&nbsp;</span>${pageSpan(card, i, total)}</div>
+    <div class="f-badge-row"><span class="f-tick">~</span>${ed('f-badge', 'kicker', markupToHtml(card.kicker || ''))}<span class="f-tick">~</span></div>
+    ${mid}
+    <div class="f-foot">${pageSpan(card, i, total)}<span data-bind="swipe_text" contenteditable="true">${esc(card.swipe_text || 'SWIPE →')}</span></div>
+  </div>`;
+}
+
+function renderList(card, i, total) {
+  const t = currentTheme();
+  const bullets = (card.bullets || []).map((b, bi) =>
+    `<li data-bind="bullets.${bi}" data-bullet="${bi}" contenteditable="true">${markupToHtml(b)}</li>`
+  ).join('');
+  const art = card.illustration
+    ? `<img class="l-art img-slot" data-img="illustration" data-wirekey="__art" src="${card.illustration}">`
+    : `<div class="l-art empty img-slot" data-img="illustration">이미지 (더블클릭)</div>`;
+  return `<div class="card list">
+    <div class="l-meta"><span data-bind="copyright" contenteditable="true">${esc(card.copyright || '©2026')}</span><span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span><span data-bind="tag" contenteditable="true">${esc(card.tag || '')}</span></div>
+    <div class="l-num" style="background-image:url('${scallopDataURI(t.paperInk)}')" data-bind="number" data-wire="1" contenteditable="true">${esc(String(card.number != null ? card.number : i))}</div>
+    ${ed('l-title', 'title', markupToHtml(card.title || ''), true)}
+    ${ed('l-sub', 'subtitle', markupToHtml(card.subtitle || ''))}
+    ${ed('l-label', 'label', markupToHtml(card.label || ''))}
+    ${ed('l-mono', 'mono_label', markupToHtml(card.mono_label || ''))}
+    <div class="l-bottom">
+      <div class="l-panel" data-wirekey="__panel">
+        ${ed('l-heading', 'heading', markupToHtml(card.heading || ''), false, false)}
+        <ul class="l-bullets">${bullets}</ul>
+      </div>
+      ${art}
+    </div>
+  </div>`;
+}
+
+function renderEditorial(card, i, total) {
+  const media = card.image
+    ? `<img class="e-media img-slot" data-img="image" data-wirekey="__media" src="${card.image}">`
+    : `<div class="e-media empty img-slot" data-img="image" data-wirekey="__media">목업/이미지 업로드 (더블클릭)</div>`;
+  const num = card.number != null
+    ? `<span class="e-num" data-bind="number" contenteditable="true">${esc(String(card.number).padStart(2, '0'))}</span>` : '';
+  return `<div class="card editorial">
+    <div class="e-meta">${num}<span class="e-star">✦</span>${ed('e-tag', 'kicker', markupToHtml(card.kicker || 'WHAT IT IS'), false, false)}<span class="e-rule"></span>${ed('e-tag2', 'tag', markupToHtml(card.tag || ''), false, false)}</div>
+    ${ed('e-headline', 'headline', markupToHtml(card.headline || ''), true)}
+    ${ed('e-sub', 'subtitle', markupToHtml(card.subtitle || ''), true)}
+    ${media}
+    <div class="e-foot"><span class="e-star2">✳</span><span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span><span class="e-page">${pageSpan(card, i, total)}</span></div>
+  </div>`;
+}
+
+function renderClean(card, i, total) {
+  const media = card.image
+    ? `<img class="cl-media img-slot" data-img="image" data-wirekey="__media" src="${card.image}">`
+    : `<div class="cl-media empty img-slot" data-img="image">상단 이미지 업로드 (더블클릭)</div>`;
+  return `<div class="card clean">
+    <div class="cl-chip"><span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span></div>
+    ${media}
+    <div class="cl-panel">
+      <div class="cl-num" data-bind="number" contenteditable="true">${esc(String(card.number != null ? card.number : i))}</div>
+      ${ed('cl-headline', 'headline', markupToHtml(card.headline || ''), true)}
+      ${ed('cl-body', 'body', markupToHtml(card.body || ''), true)}
+    </div>
+  </div>`;
+}
+
+function renderCta(card, i, total) {
+  return `<div class="card cta">
+    <div class="c-label"><span class="c-dot"></span>${ed('', 'label', markupToHtml(card.label || ''))}</div>
+    ${ed('c-title', 'title', markupToHtml(card.title || ''), true)}
+    ${ed('c-body', 'body', markupToHtml(card.body || ''), true)}
+    <div class="c-foot"><span data-bind="follow_text" contenteditable="true">${esc(card.follow_text || 'Follow →')}</span>&nbsp;<span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span></div>
+  </div>`;
+}
+
+function renderBody(card, i, total) {
+  switch (card.layout) {
+    case 'list': return renderList(card, i, total);
+    case 'editorial': return renderEditorial(card, i, total);
+    case 'clean': return renderClean(card, i, total);
+    default: return renderFeature(card, i, total);
+  }
+}
+
+// 레이아웃 전환 시 필수 필드 기본값 채움
+function ensureFields(c) {
+  const lay = c.layout || 'standard';
+  if (lay === 'standard' || lay === 'terminal-top' || lay === 'terminal-hero') {
+    if (!c.terminal) c.terminal = { title: 'terminal', lines: [{ text: '$ 명령어 입력' }] };
+  }
+  if (lay !== 'list' && !c.headline) c.headline = c.title || '헤드라인을 입력하세요';
+  if (lay === 'list') {
+    if (!c.title) c.title = (c.headline || '제목').split('\n')[0];
+    if (!c.bullets) c.bullets = ['첫 번째 항목'];
+    if (!c.heading) c.heading = '핵심 정리:';
+  }
+  if ((lay === 'clean' || lay === 'standard' || lay === 'terminal-top' || lay === 'terminal-hero' || lay === 'text-only') && !c.body) {
+    c.body = c.subtitle || '본문을 입력하세요.';
+  }
+}
+
+function setFamily(f) {
+  state.style_family = f;
+  const fam = FAMILIES[f];
+  state.cards.forEach(c => {
+    if (!isBodyCard(c)) return;
+    if (!(c.layout in fam.layouts)) c.layout = fam.def;
+    ensureFields(c);
+  });
+  syncFamilyChips();
+  renderAll();
+}
+function syncFamilyChips() {
+  document.querySelectorAll('.btn.fam').forEach(b =>
+    b.classList.toggle('on', b.dataset.fam === state.style_family));
+}
+
+function renderAll() {
+  const wrap = document.getElementById('cards');
+  wrap.style.setProperty('--zoom', document.getElementById('zoom').value);
+  wrap.innerHTML = '';
+  const total = state.cards.length;
+  const fam = FAMILIES[state.style_family] || FAMILIES.terminal;
+  state.cards.forEach((card, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.dataset.idx = i;
+    let inner, sel;
+    if (isCoverCard(card)) {
+      inner = renderCover(card, i, total);
+      sel = '<span class="idx">표지</span>';
+    } else {
+      inner = isCtaCard(card) ? renderCta(card, i, total) : renderBody(card, i, total);
+      const opts = Object.entries(fam.layouts).map(([k, v]) =>
+        `<option value="${k}"${!isCtaCard(card) && (card.layout || fam.def) === k ? ' selected' : ''}>${v}</option>`);
+      if (!isCtaCard(card) && card.layout && !(card.layout in fam.layouts)) {
+        opts.push(`<option value="${card.layout}" selected>${card.layout}</option>`);
+      }
+      opts.push(`<option value="__cta"${isCtaCard(card) ? ' selected' : ''}>CTA 카드</option>`);
+      sel = `<select class="styleSel" autocomplete="off">${opts.join('')}</select>`;
+    }
+    slot.innerHTML = `
+      <div class="slot-tools ui">
+        <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+        ${sel}
+        <button class="btn dl">PNG 다운로드</button>
+        ${isCoverCard(card) ? '' : '<button class="btn dup">복제</button><button class="btn del">삭제</button>'}
+      </div>
+      <div class="card-scale">${inner}</div>`;
+
+    const cardEl = slot.querySelector('.card');
+    applyThemeVars(cardEl);
+    applyOverrides(cardEl, card);
+    wrap.appendChild(slot);
+  });
+  updateScaleBoxes();
+  wireEl = null;
+  positionWire();
+  saveState();
+}
+
+function updateScaleBoxes() {
+  const z = parseFloat(document.getElementById('zoom').value);
+  document.querySelectorAll('.card-scale').forEach(box => {
+    box.style.width = (1080 * z) + 'px';
+    box.style.height = (1350 * z) + 'px';
+  });
+  document.getElementById('cards').style.setProperty('--zoom', z);
+  positionWire();
+}
+
+// _ov 항목 하나를 요소 인라인 스타일로 적용 (내보내기 클론에 그대로 복사됨)
+function applyOvTo(el, o) {
+  if (o.fs) el.style.fontSize = o.fs + 'px';
+  if (o.fw) el.style.fontWeight = o.fw;
+  if (o.ls != null) el.style.letterSpacing = o.ls + 'em';
+  if (o.lh) el.style.lineHeight = o.lh;
+  if (o.ta) el.style.textAlign = o.ta;
+  if (o.color) el.style.color = o.color;
+  if (o.x || o.y) el.style.transform = `translate(${o.x || 0}px, ${o.y || 0}px)`;
+  if (o.w) el.style.width = o.w + 'px';
+  if (o.zm) el.style.zoom = o.zm;
+  if (o.px != null || o.py != null)
+    el.style.objectPosition = (o.px != null ? o.px : 50) + '% ' + (o.py != null ? o.py : 50) + '%';
+}
+function applyOverrides(cardEl, card) {
+  for (const path in (card._ov || {})) {
+    // '__img:<필드>' 키는 이미지 팬(object-position) 전용 — data-img로 대상 탐색
+    const el = path.startsWith('__img:')
+      ? cardEl.querySelector(`.img-slot[data-img="${CSS.escape(path.slice(6))}"]`)
+      : cardEl.querySelector(`[data-bind="${CSS.escape(path)}"], [data-wirekey="${CSS.escape(path)}"]`);
+    if (el) applyOvTo(el, card._ov[path]);
+  }
+}
+
+// ============ 선택 & 편집 ============
+let selEl = null, selCardIdx = -1;
+
+document.getElementById('cards').addEventListener('focusin', e => {
+  const el = e.target.closest('[contenteditable]');
+  if (!el) return;
+  document.querySelectorAll('.card .sel').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  selEl = el;
+  selCardIdx = parseInt(el.closest('.slot').dataset.idx);
+  showPanel(el);
+  const w = el.closest('[data-wire], [data-wirekey]');
+  if (w) selectWire(w);
+});
+
+document.getElementById('cards').addEventListener('input', e => {
+  const el = e.target.closest('[contenteditable]');
+  if (!el) return;
+  const idx = parseInt(el.closest('.slot').dataset.idx);
+  const bind = el.dataset.bind;
+  if (!bind) return;
+  const val = el.dataset.markup ? domToMarkup(el) : el.innerText.replace(/\n$/, '');
+  if (bind === '__handle') {
+    state.handle_text = val;
+  } else {
+    setPath(state.cards[idx], bind, val);
+  }
+  saveState();
+  positionWire();
+});
+
+// 클릭으로 와이어프레임 대상 선택 (이미지·컨테이너 포함)
+document.getElementById('cards').addEventListener('click', e => {
+  const w = e.target.closest('[data-wire], [data-wirekey]');
+  if (w) selectWire(w);
+});
+
+// 이미지 교체는 더블클릭 (단일 클릭은 와이어프레임 선택)
+let pendingImg = null;
+document.getElementById('cards').addEventListener('dblclick', e => {
+  const slot = e.target.closest('.img-slot');
+  if (slot) {
+    pendingImg = { idx: parseInt(slot.closest('.slot').dataset.idx), field: slot.dataset.img };
+    document.getElementById('filePick').click();
+  }
+});
+document.getElementById('filePick').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f || !pendingImg) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    setPath(state.cards[pendingImg.idx], pendingImg.field, rd.result);
+    pendingImg = null;
+    renderAll();
+  };
+  rd.readAsDataURL(f);
+  e.target.value = '';
+});
+
+// 이미지 팬 (Canva식) — 이미지를 직접 드래그하면 프레임 안에서 사진 위치 이동.
+// object-fit: cover로 잘려 나간 여분(overflow)이 있을 때만 동작 (contain 이미지는 여분 없음)
+document.getElementById('cards').addEventListener('mousedown', e => {
+  const img = e.target.closest('img.img-slot');
+  if (!img || e.button !== 0) return;
+  const natW = img.naturalWidth, natH = img.naturalHeight;
+  if (!natW || !natH) return;
+  const rect = img.getBoundingClientRect();
+  const scale = Math.max(rect.width / natW, rect.height / natH);
+  const ovX = natW * scale - rect.width;
+  const ovY = natH * scale - rect.height;
+  if (ovX < 1 && ovY < 1) return;
+  e.preventDefault(); // 브라우저 기본 이미지 드래그(고스트) 방지
+  const card = state.cards[parseInt(img.closest('.slot').dataset.idx)];
+  const key = '__img:' + img.dataset.img;
+  const cur = (card._ov || {})[key] || {};
+  const startPx = cur.px != null ? cur.px : 50;
+  const startPy = cur.py != null ? cur.py : 50;
+  const startMx = e.clientX, startMy = e.clientY;
+  let moved = false;
+
+  function mm(ev) {
+    const dx = ev.clientX - startMx, dy = ev.clientY - startMy;
+    if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return; // 클릭(선택)과 드래그 구분
+    moved = true;
+    card._ov = card._ov || {};
+    const o = card._ov[key] = card._ov[key] || {};
+    // 사진을 오른쪽으로 끌면 왼쪽 영역이 드러나야 함 → object-position % 감소
+    if (ovX >= 1) o.px = Math.min(100, Math.max(0, +(startPx - dx / ovX * 100).toFixed(1)));
+    if (ovY >= 1) o.py = Math.min(100, Math.max(0, +(startPy - dy / ovY * 100).toFixed(1)));
+    img.style.objectPosition = (o.px != null ? o.px : 50) + '% ' + (o.py != null ? o.py : 50) + '%';
+    img.style.cursor = 'grabbing';
+  }
+  function mu() {
+    document.removeEventListener('mousemove', mm);
+    document.removeEventListener('mouseup', mu);
+    img.style.cursor = '';
+    if (moved) saveState();
+  }
+  document.addEventListener('mousemove', mm);
+  document.addEventListener('mouseup', mu);
+});
+
+// ============ 와이어프레임 (이동/리사이즈) ============
+const wire = document.getElementById('wire');
+let wireEl = null;
+
+function wireKey(el) { return el.dataset.bind || el.dataset.wirekey; }
+
+function selectWire(el) {
+  wireEl = el;
+  positionWire();
+}
+function positionWire() {
+  if (!wireEl || !document.contains(wireEl)) { wire.style.display = 'none'; return; }
+  const r = wireEl.getBoundingClientRect();
+  wire.style.display = 'block';
+  wire.style.left = (r.left + window.scrollX - 2) + 'px';
+  wire.style.top = (r.top + window.scrollY - 2) + 'px';
+  wire.style.width = r.width + 'px';
+  wire.style.height = r.height + 'px';
+}
+window.addEventListener('scroll', positionWire, { passive: true });
+window.addEventListener('resize', positionWire);
+
+wire.addEventListener('mousedown', e => {
+  const h = e.target.closest('.wh');
+  if (!h || !wireEl) return;
+  e.preventDefault();
+  const mode = h.dataset.h;
+  const z = parseFloat(document.getElementById('zoom').value);
+  const key = wireKey(wireEl);
+  const idx = parseInt(wireEl.closest('.slot').dataset.idx);
+  const card = state.cards[idx];
+  card._ov = card._ov || {};
+  const o = card._ov[key] = card._ov[key] || {};
+  const startMx = e.clientX, startMy = e.clientY;
+  const rect = wireEl.getBoundingClientRect();
+  const isText = wireEl.hasAttribute('contenteditable');
+  const isImg = wireEl.tagName === 'IMG' || (wireEl.classList.contains('img-slot'));
+  const isCont = !isText && !isImg;
+  const startZm = o.zm || 1;
+  // rect는 줌·zoom이 반영된 화면 크기 → 카드 좌표계 실폭으로 환산
+  const startW = rect.width / z / (isCont ? startZm : 1);
+  const startX = o.x || 0, startY = o.y || 0;
+  const startFs = o.fs || Math.round(parseFloat(getComputedStyle(wireEl).fontSize));
+
+  function mm(ev) {
+    const dx = (ev.clientX - startMx) / z, dy = (ev.clientY - startMy) / z;
+    if (mode === 'mv') {
+      o.x = Math.round(startX + dx); o.y = Math.round(startY + dy);
+    } else if (mode === 'e' || mode === 'w') {
+      const d = mode === 'e' ? dx : -dx;
+      o.w = Math.max(60, Math.round(startW + d / (isCont ? startZm : 1)));
+      if (mode === 'w') o.x = Math.round(startX + dx);
+    } else {
+      // 코너 = Canva식 스케일: 글자 크기(텍스트)/줌(컨테이너)까지 함께
+      const sign = (mode === 'ne' || mode === 'se') ? 1 : -1;
+      const ratio = Math.min(6, Math.max(0.15, (startW + sign * dx / (isCont ? startZm : 1)) / startW));
+      if (isText) {
+        o.w = Math.round(startW * ratio);
+        o.fs = Math.max(8, Math.round(startFs * ratio));
+      } else if (isImg) {
+        o.w = Math.round(startW * ratio);
+      } else {
+        o.zm = +(startZm * ratio).toFixed(3);
+      }
+      if (mode === 'nw' || mode === 'sw') o.x = Math.round(startX + startW - startW * ratio);
+    }
+    // 라이브 반영
+    wireEl.style.transform = (o.x || o.y) ? `translate(${o.x || 0}px, ${o.y || 0}px)` : '';
+    if (o.w) wireEl.style.width = o.w + 'px';
+    if (o.fs) wireEl.style.fontSize = o.fs + 'px';
+    if (o.zm) wireEl.style.zoom = o.zm;
+    positionWire();
+  }
+  function mu() {
+    document.removeEventListener('mousemove', mm);
+    document.removeEventListener('mouseup', mu);
+    // 빈 오버라이드 정리
+    Object.keys(o).forEach(k => { if (o[k] === 0 || o[k] === '' || o[k] == null) delete o[k]; });
+    if (Object.keys(o).length === 0) delete card._ov[key];
+    saveState();
+  }
+  document.addEventListener('mousemove', mm);
+  document.addEventListener('mouseup', mu);
+});
+
+// ============ 우측 패널 ============
+function ovOf(el) {
+  const card = state.cards[selCardIdx];
+  const path = wireKey(el);
+  card._ov = card._ov || {};
+  card._ov[path] = card._ov[path] || {};
+  return card._ov[path];
+}
+function showPanel(el) {
+  document.getElementById('pText').style.display = 'block';
+  const cs = getComputedStyle(el);
+  const setR = (id, v, vid, suffix) => {
+    document.getElementById(id).value = v;
+    document.getElementById(vid).textContent = suffix ? v + suffix : v;
+  };
+  setR('fSize', Math.round(parseFloat(cs.fontSize)), 'fSizeV', 'px');
+  setR('fWeight', parseInt(cs.fontWeight) || 400, 'fWeightV', '');
+  const lsPx = parseFloat(cs.letterSpacing);
+  setR('fLs', isNaN(lsPx) ? 0 : +(lsPx / parseFloat(cs.fontSize)).toFixed(2), 'fLsV', 'em');
+  const lh = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize);
+  setR('fLh', isNaN(lh) ? 1.3 : +lh.toFixed(2), 'fLhV', '');
+  syncAlignBtns(el.style.textAlign || null);
+  document.getElementById('pTermLine').style.display = el.dataset.termline != null ? 'block' : 'none';
+  document.getElementById('pBullet').style.display = el.dataset.bullet != null ? 'block' : 'none';
+}
+
+function bindSlider(id, vid, suffix, apply) {
+  document.getElementById(id).addEventListener('input', e => {
+    if (!selEl) return;
+    const v = e.target.value;
+    document.getElementById(vid).textContent = suffix ? v + suffix : v;
+    apply(parseFloat(v));
+    saveState();
+    positionWire();
+  });
+}
+bindSlider('fSize', 'fSizeV', 'px', v => { selEl.style.fontSize = v + 'px'; ovOf(selEl).fs = v; });
+bindSlider('fWeight', 'fWeightV', '', v => { selEl.style.fontWeight = v; ovOf(selEl).fw = v; });
+bindSlider('fLs', 'fLsV', 'em', v => { selEl.style.letterSpacing = v + 'em'; ovOf(selEl).ls = v; });
+bindSlider('fLh', 'fLhV', '', v => { selEl.style.lineHeight = v; ovOf(selEl).lh = v; });
+
+// 정렬 (좌/중/우) — 인라인 text-align + _ov.ta, 활성 버튼 재클릭 시 기본 정렬로 복귀
+function syncAlignBtns(ta) {
+  document.querySelectorAll('#pText .btn.al').forEach(b =>
+    b.classList.toggle('on', b.dataset.ta === ta));
+}
+document.querySelectorAll('#pText .btn.al').forEach(b => {
+  b.addEventListener('click', () => {
+    if (!selEl) return;
+    const next = selEl.style.textAlign === b.dataset.ta ? null : b.dataset.ta;
+    selEl.style.textAlign = next || '';
+    if (next) ovOf(selEl).ta = next;
+    else delete ovOf(selEl).ta;
+    syncAlignBtns(next);
+    saveState();
+    positionWire();
+  });
+});
+document.getElementById('fColor').addEventListener('input', e => {
+  if (!selEl) return;
+  selEl.style.color = e.target.value;
+  ovOf(selEl).color = e.target.value;
+  saveState();
+});
+document.getElementById('fColorReset').addEventListener('click', () => {
+  if (!selEl) return;
+  selEl.style.color = '';
+  delete ovOf(selEl).color;
+  saveState();
+});
+document.getElementById('fReset').addEventListener('click', () => {
+  if (!selEl) return;
+  const card = state.cards[selCardIdx];
+  delete (card._ov || {})[wireKey(selEl)];
+  renderAll();
+});
+
+// 선택영역 강조/볼드
+function wrapSelection(cls) {
+  const sel = window.getSelection();
+  if (!sel.rangeCount || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0);
+  if (!selEl || !selEl.contains(range.commonAncestorContainer)) return;
+  const span = document.createElement('span');
+  span.className = cls;
+  try { range.surroundContents(span); } catch (err) {
+    const frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  selEl.dispatchEvent(new Event('input', { bubbles: true }));
+}
+document.getElementById('mkAccent').addEventListener('click', () => wrapSelection('ac'));
+document.getElementById('mkBold').addEventListener('click', () => wrapSelection('bd'));
+
+// 터미널 라인 조작
+document.getElementById('tAccent').addEventListener('click', () => {
+  if (!selEl || selEl.dataset.termline == null) return;
+  const li = parseInt(selEl.dataset.termline);
+  const line = state.cards[selCardIdx].terminal.lines[li];
+  line.accent = !line.accent;
+  renderAll();
+});
+document.getElementById('tAddLine').addEventListener('click', () => {
+  if (!selEl || selEl.dataset.termline == null) return;
+  const li = parseInt(selEl.dataset.termline);
+  state.cards[selCardIdx].terminal.lines.splice(li + 1, 0, { text: '새 라인' });
+  renderAll();
+});
+document.getElementById('tDelLine').addEventListener('click', () => {
+  if (!selEl || selEl.dataset.termline == null) return;
+  const li = parseInt(selEl.dataset.termline);
+  state.cards[selCardIdx].terminal.lines.splice(li, 1);
+  renderAll();
+});
+// 불릿 조작
+document.getElementById('bAdd').addEventListener('click', () => {
+  if (!selEl || selEl.dataset.bullet == null) return;
+  const bi = parseInt(selEl.dataset.bullet);
+  state.cards[selCardIdx].bullets.splice(bi + 1, 0, '새 불릿');
+  renderAll();
+});
+document.getElementById('bDel').addEventListener('click', () => {
+  if (!selEl || selEl.dataset.bullet == null) return;
+  const bi = parseInt(selEl.dataset.bullet);
+  state.cards[selCardIdx].bullets.splice(bi, 1);
+  renderAll();
+});
+
+// ============ 슬롯 툴바 (다운로드/복제/삭제/레이아웃 전환) ============
+document.getElementById('cards').addEventListener('click', async e => {
+  const slot = e.target.closest('.slot');
+  if (!slot) return;
+  const idx = parseInt(slot.dataset.idx);
+  if (e.target.classList.contains('dl')) {
+    e.target.textContent = '렌더링...';
+    await downloadCard(idx);
+    e.target.textContent = 'PNG 다운로드';
+  } else if (e.target.classList.contains('dup')) {
+    state.cards.splice(idx + 1, 0, JSON.parse(JSON.stringify(state.cards[idx])));
+    renderAll();
+  } else if (e.target.classList.contains('del')) {
+    state.cards.splice(idx, 1);
+    renderAll();
+  }
+});
+document.getElementById('cards').addEventListener('change', e => {
+  // isTrusted: 브라우저 폼 복원이 select에 가짜 change를 발화해 상태를 오염시킴 (색상 피커와 동일 부류)
+  if (!e.isTrusted) return;
+  if (e.target.classList.contains('styleSel')) {
+    const idx = parseInt(e.target.closest('.slot').dataset.idx);
+    const card = state.cards[idx];
+    const v = e.target.value;
+    if (!v) return;
+    if (v === '__cta') {
+      card.style = 'cta_dark';
+      if (!card.title) card.title = card.headline || '저장하고\n따라해보세요';
+      if (!card.label) card.label = 'SAVE THE POST';
+    } else {
+      delete card.style;
+      card.layout = v;
+      ensureFields(card);
+    }
+    renderAll();
+  }
+});
+
+// ============ PNG 내보내기 (SVG foreignObject) ============
+async function cardToCanvas(idx) {
+  const slot = document.querySelector(`.slot[data-idx="${idx}"]`);
+  const cardEl = slot.querySelector('.card');
+
+  const clone = cardEl.cloneNode(true);
+  clone.querySelectorAll('.ui').forEach(x => x.remove());
+  clone.querySelectorAll('[contenteditable]').forEach(x => {
+    x.removeAttribute('contenteditable');
+    x.classList.remove('sel');
+  });
+  // 빈 이미지 슬롯: 기본은 제거(안내 박스가 PNG에 남지 않게), clean 상단 미디어는
+  // 레이아웃 골격이므로 유지하고 안내 문구만 비움 (그라데이션 배경으로 내보내짐)
+  clone.querySelectorAll('.img-slot.empty:not(.cl-media)').forEach(x => x.remove());
+  clone.querySelectorAll('.cl-media.empty').forEach(x => { x.textContent = ''; });
+  clone.style.transform = 'none';
+
+  const cardCss = document.getElementById('card-css').textContent;
+  const serialized = new XMLSerializer().serializeToString(clone);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350">` +
+    `<foreignObject width="100%" height="100%">` +
+    `<div xmlns="http://www.w3.org/1999/xhtml"><style>${fontCss}\n${cardCss}</style>${serialized}</div>` +
+    `</foreignObject></svg>`;
+
+  // 주의: blob URL은 Chrome에서 캔버스를 taint시킴 — 반드시 data: URI 사용
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  // 폰트 적용 대기 (data URI 폰트 파싱 시간)
+  await new Promise(r => setTimeout(r, 150));
+  const cv = document.createElement('canvas');
+  cv.width = 1080; cv.height = 1350;
+  cv.getContext('2d').drawImage(img, 0, 0, 1080, 1350);
+  return cv;
+}
+
+async function downloadCard(idx) {
+  const cv = await cardToCanvas(idx);
+  if (!cv) return;
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = String(idx + 1).padStart(2, '0') + '.png';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+document.getElementById('downloadAll').addEventListener('click', async e => {
+  const btn = e.target;
+  for (let i = 0; i < state.cards.length; i++) {
+    btn.textContent = `다운로드 중... ${i + 1}/${state.cards.length}`;
+    await downloadCard(i);
+    await new Promise(r => setTimeout(r, 350));
+  }
+  btn.textContent = '전체 PNG 다운로드';
+});
+
+// ============ 툴바 ============
+document.querySelectorAll('.btn.fam').forEach(b => {
+  b.addEventListener('click', e => { if (e.isTrusted) setFamily(b.dataset.fam); });
+});
+document.querySelectorAll('.theme-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    state.theme = { preset: chip.dataset.theme };
+    document.querySelectorAll('.theme-chip').forEach(c => c.classList.toggle('on', c === chip));
+    syncColorInputs();
+    renderAll();
+  });
+});
+function syncColorInputs() {
+  const t = currentTheme();
+  const toHex = c => {
+    if (c.startsWith('#')) return c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c;
+    return '#888888';
+  };
+  document.getElementById('cBg').value = toHex(t.bg);
+  document.getElementById('cAccent').value = toHex(t.accent);
+  document.getElementById('cEm').value = toHex(t.em);
+}
+// isTrusted 체크: 브라우저 폼 상태 복원이 발화시키는 가짜 input 이벤트 무시
+document.getElementById('cBg').addEventListener('input', e => { if (!e.isTrusted) return; state.theme.bg = e.target.value; renderAll(); });
+document.getElementById('cAccent').addEventListener('input', e => { if (!e.isTrusted) return; state.theme.accent = e.target.value; renderAll(); });
+document.getElementById('cEm').addEventListener('input', e => { if (!e.isTrusted) return; state.theme.em = e.target.value; renderAll(); });
+
+document.getElementById('zoom').addEventListener('input', updateScaleBoxes);
+
+document.getElementById('addCard').addEventListener('click', () => {
+  const f = state.style_family;
+  let c;
+  if (f === 'minimal') {
+    c = { layout: 'editorial', kicker: 'WHAT IT IS', tag: 'DETAIL',
+      headline: '새 카드 {accent}헤드라인{/accent}', subtitle: '설명을 입력하세요.' };
+  } else if (f === 'clean') {
+    c = { layout: 'clean', number: state.cards.filter(isBodyCard).length + 1,
+      headline: '새 카드 {accent}헤드라인{/accent}', body: '본문을 입력하세요.' };
+  } else {
+    c = { layout: 'standard', kicker: 'FEATURE 00 / NEW',
+      headline: '새 카드 헤드라인', body: '본문을 입력하세요.',
+      terminal: { title: 'terminal', lines: [{ text: '$ 명령어' }] } };
+  }
+  state.cards.push(c);
+  renderAll();
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+});
+
+document.getElementById('exportJson').addEventListener('click', () => {
+  const out = JSON.parse(JSON.stringify(state));
+  out.cards.forEach(c => {
+    // 업로드된 대용량 base64 이미지는 그대로 유지 (재빌드 시에도 표시 가능)
+    if (c._ov && Object.keys(c._ov).length === 0) delete c._ov;
+  });
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cards_edited.json';
+  a.click();
+});
+
+document.getElementById('resetAll').addEventListener('click', () => {
+  localStorage.removeItem(LS_KEY);
+  state = defaultState();
+  syncFamilyChips();
+  renderAll();
+});
+
+// ============ 초기화 ============
+document.querySelector(`.theme-chip[data-theme="${state.theme.preset || 'claude'}"]`)?.classList.add('on');
+syncFamilyChips();
+syncColorInputs();
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(renderAll);
+  setTimeout(renderAll, 0);
+} else {
+  renderAll();
+}
+</script>
+</body>
+</html>

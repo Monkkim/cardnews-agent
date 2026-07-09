@@ -14,7 +14,12 @@ Claude Code가 이 저장소에서 작업할 때 참고할 가이드.
 
 ```
 Cardnews Agent/
-├── cardnews_generator.py            ← Pillow 기반 PNG 생성기 (유일한 엔트리)
+├── cardnews_generator.py            ← Pillow 기반 PNG 생성기
+├── build_editor.py                  ← 웹 편집기 빌더 (JSON → editor.html)
+├── editor/template.html             ← 편집기 템플릿 (스타일 패밀리 3종 + 편집형 커버 + 와이어프레임)
+├── sample_feature.json              ← terminal 패밀리 샘플 (standard/terminal-top/text-only)
+├── sample_minimal.json              ← minimal 패밀리 샘플 (editorial/list)
+├── sample_clean.json                ← clean 패밀리 샘플 (상단 이미지+블랙 패널)
 ├── sample_mono.json                 ← mono 스타일 5장 샘플 데이터
 ├── sample_cards.json                ← glow 스타일 샘플
 ├── HANDOFF.md                       ← 세션 핸드오프 문서 (다음 작업 참고용)
@@ -40,7 +45,40 @@ python cardnews_generator.py --input <JSON파일>
 
 # 출력 폴더 지정
 python cardnews_generator.py --input sample_mono.json --output-dir output/mono
+
+# 웹 편집기 빌드 (스타일 패밀리 3종: terminal / minimal / clean)
+python build_editor.py --input sample_feature.json
+# → output/YYYY-MM-DD-Editor/editor.html 생성 → 브라우저로 열어 편집/PNG 다운로드
 ```
+
+## 웹 편집기 (build_editor.py + editor/template.html)
+
+카드뉴스 전체(표지 포함)를 브라우저에서 직접 편집하는 도구.
+
+**스타일 패밀리 체계** — 문서 레벨 `style_family` + 카드별 `layout`. 상단 툴바 [스타일] 버튼으로 전체 전환(텍스트 보존, 렌더만 교체), 카드별 셀렉트로 레이아웃 변경:
+| 패밀리 | 배경 | 레이아웃 |
+|---|---|---|
+| `terminal` (스타일 1) | 테라코타+배지+터미널 위젯 | `standard` / `terminal-top` / `text-only` / `terminal-hero` |
+| `minimal` (스타일 2) | 크림 미니멀 | `editorial`(2톤 세리프풍 헤드라인+목업 슬롯) / `list`(꽃뱃지+불릿카드) |
+| `clean` (스타일 3, 짐코딩풍) | 상단 이미지+블랙 패널 | `clean` (넘버 서클+2톤 헤드라인, 이미지 없으면 그라데이션 폴백) |
+
+- CTA(`style: "cta_dark"`)는 패밀리 공용 마무리 카드. 레거시 `style:"feature"/"list"`는 자동 이관(migrate)
+- **표지도 HTML로 렌더·편집 가능** — mono 커버 룩(사진+하단 그라데이션+줄별 레드 하이라이트)을 CSS로 재현. 줄별 하이라이트는 `box-decoration-break: clone`이라 편집·줄바꿈에도 유지. 하이라이트 색은 카드 `accent_color`(기본 #BE2323)
+- **와이어프레임 편집(Canva식)**: 블록 클릭 → 파란 박스+핸들. ✥=이동, 모서리=글자까지 스케일(텍스트는 fontSize, 터미널 등 컨테이너는 zoom), 좌우 엣지=폭만. `_ov[key]`에 `x/y/w/fs/zm` 저장 → 인라인 스타일이라 PNG·JSON에 그대로 반영
+- **이미지 팬(Canva식)**: cover로 잘린 이미지(clean 상단 미디어, mono 커버 배경)를 **직접 드래그**하면 프레임 안에서 사진 위치 이동 — `object-position` 조정, `_ov["__img:<필드>"]`에 `px/py`(%) 저장. contain 이미지(에디토리얼 목업 등)는 잘림 여분이 없어 팬 비활성
+- 카드 안 모든 텍스트 편집 가능 (SWIPE →, 페이지 라벨, Follow → 등 고정 텍스트 포함 — `swipe_text`/`page_label`/`follow_text` 필드)
+- **텍스트 정렬**: 블록 선택 → 우측 패널 [좌|중|우] 버튼. `_ov[key].ta`에 저장(인라인 `text-align`)돼 PNG·JSON·localStorage·초기화 자동 연동. 활성 버튼 재클릭 시 기본 정렬 복귀
+- 마크업: `{accent}...{/accent}` 2톤 강조, `{b}...{/b}` 볼드
+- 테마: `theme.preset` = `"claude"`(테라코타) / `"bw"` / `"red"`(#BE2323) + 배경/액센트/강조색 커스텀 피커
+- 이미지 교체는 **더블클릭** (단일 클릭은 와이어프레임 선택), 글자 크기/굵기(가변폰트 100~900)/자간/행간/색상 슬라이더, 카드 복제/삭제/추가, 카드별 1080×1350 PNG 다운로드, JSON 재내보내기, localStorage 자동 저장
+- editor.html은 폰트+이미지 base64 임베드로 self-contained (~9MB) — file:// 더블클릭으로 동작
+
+### 편집기 시행착오 (중요)
+- PNG 내보내기는 SVG `foreignObject` 방식. **blob URL로 SVG를 로드하면 Chrome이 캔버스를 taint시켜 toBlob이 실패** → 반드시 `data:image/svg+xml` URI 사용
+- SVG-as-image 안에서는 외부 리소스 로딩 금지 → 폰트/이미지 전부 data URI 임베드 필수 (file://에선 fetch도 막힘)
+- 색상 입력(`<input type=color>`)에 브라우저 폼 복원이 가짜 input 이벤트를 발화할 수 있음 → `e.isTrusted` 체크 필수
+- **`<select>`(레이아웃 셀렉트)도 동일** — 폼 복원발 가짜 change가 카드 레이아웃/필드를 통째로 오염시킴. change 핸들러에 `e.isTrusted` 가드 + `autocomplete="off"` 필수
+- PNG 내보내기 시 빈 이미지 슬롯은 제거하되, **clean 상단 미디어는 레이아웃 골격이라 유지**(안내 문구만 비움) — 제거하면 블랙 패널이 위로 밀려 넘버 서클이 잘림
 
 기본 출력: `output/YYYY-MM-DD-Cardnews/01.png, 02.png, ...`
 같은 날 2회 이상 실행 시: `YYYY-MM-DD-Cardnews(2)/` 형식으로 번호 부여.

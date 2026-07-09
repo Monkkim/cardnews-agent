@@ -11,3 +11,5 @@ nul
 output/
 *.bak*
 
+.DS_Store
+data/

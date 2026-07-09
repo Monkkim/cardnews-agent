@@ -306,3 +306,79 @@
   ]
 }
 ```
+
+---
+
+## 웹 편집기용 스타일 패밀리 (terminal / minimal / clean)
+
+`python build_editor.py --input <JSON>` 으로 빌드하면 브라우저 편집기(editor.html)가 생성된다.
+**표지 포함 전 카드를 편집기에서 렌더/편집/PNG 다운로드**한다 (표지는 mono 커버 룩을 HTML로 재현 — 글자·배경 사진 편집 가능).
+
+문서 레벨 `style_family`로 패밀리를 정하고, 카드별 `layout`으로 배치를 고른다:
+
+| `style_family` | 느낌 | 카드 `layout` |
+|---|---|---|
+| `"terminal"` | 테라코타 배경+배지+터미널 위젯 | `"standard"` `"terminal-top"` `"text-only"` `"terminal-hero"` |
+| `"minimal"` | 크림 미니멀 (brodyautomates) | `"editorial"` `"list"` |
+| `"clean"` | 상단 이미지+블랙 패널 (짐코딩풍) | `"clean"` |
+
+```json
+{
+  "title": "카드뉴스 전체 제목",
+  "handle_text": "AI TUSOL",
+  "style_family": "terminal",
+  "theme": { "preset": "claude" },
+  "cards": [
+    { "type": "cover", "style": "mono", "title": "커버 타이틀\n두 번째 줄", "bg_image": "assets/photo.jpg" },
+    {
+      "layout": "standard",
+      "kicker": "FEATURE 01 / PROMPT CACHING",
+      "headline": "일반 텍스트와 {accent}2톤 강조{/accent}를 섞는다.",
+      "body": "본문 문단. {b}볼드 하이라이트{/b}도 지원.",
+      "terminal": {
+        "title": "api — prompt caching",
+        "lines": [
+          { "text": "$ 일반 라인" },
+          { "text": "→ 액센트 라인", "accent": true }
+        ]
+      }
+    },
+    {
+      "layout": "editorial",
+      "kicker": "WHAT IT IS", "tag": "IN YOUR CHANNELS", "number": 1,
+      "headline": "탭 속 챗봇이 아니라\n{accent}팀과 일하는 에이전트.{/accent}",
+      "subtitle": "이탤릭 캡션 문장.",
+      "image": "assets/mockup.png"
+    },
+    {
+      "layout": "list",
+      "tag": "SKILL 01", "copyright": "©2026", "number": 1,
+      "title": "voice", "subtitle": "이탤릭 서브타이틀.",
+      "label": "THE SKILL", "mono_label": "claude-skill / avoid-ai-writing",
+      "heading": "이 스킬이 하는 일:",
+      "bullets": ["항목 1", "항목 2", "항목 3"],
+      "illustration": "assets/cli/notion_cli.png"
+    },
+    {
+      "layout": "clean",
+      "number": 1,
+      "headline": "새 모델 맞아?\n{accent}이름만 바뀐 거{/accent} 아냐?",
+      "body": "블랙 패널 본문. {accent}오렌지 강조{/accent}와 {b}볼드{/b} 지원.",
+      "image": "assets/meme.jpg"
+    },
+    {
+      "style": "cta_dark",
+      "label": "SAVE THE POST",
+      "title": "지금 저장하고\n{accent}하나씩 써보세요{/accent}",
+      "body": "마무리 문장"
+    }
+  ]
+}
+```
+
+- 한 덱은 한 패밀리로 구성 (위 JSON은 레이아웃 예시를 모은 것). 편집기 상단 [스타일] 버튼으로 전체 전환 가능
+- CTA 카드는 `style: "cta_dark"`로 패밀리 공용. 레거시 `style:"feature"/"list"`도 자동 이관됨
+- `theme.preset`: `"claude"`(테라코타 오렌지) / `"bw"`(블랙&화이트) / `"red"`(#BE2323)
+- 이미지 경로는 JSON 파일 기준 상대경로 가능 — 빌드 시 base64로 임베드됨 (`bg_image`/`image`/`illustration`)
+- 편집기 내부 `_ov` 필드(와이어프레임 이동/스케일/폭 오버라이드)는 JSON 내보내기에 포함 — 재빌드해도 유지
+- 본문 카드 6~8장 + CTA 1장, 총 8~10장 구성 권장

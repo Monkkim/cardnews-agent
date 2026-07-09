@@ -1,0 +1,33 @@
+{
+  "title": "Opus 4.8 체감 세팅",
+  "handle_text": "AI TUSOL",
+  "style_family": "clean",
+  "theme": { "preset": "claude" },
+  "cards": [
+    {
+      "type": "cover",
+      "style": "mono",
+      "title": "새 모델 체감\n세팅 3가지",
+      "bg_image": "assets/jack-dorsey-sequoia-ai.jpg"
+    },
+    {
+      "layout": "clean",
+      "number": 1,
+      "headline": "새 모델 맞아?\n{accent}이름만 바뀐 거{/accent} 아냐?",
+      "body": "\"벤치마크는 좋다는데 왜 체감이 안 되지?\" 하나라도 해당된다면 지금 {accent}절반만 쓰고 있을 확률{/accent}이 높아요. 이전 모델 프롬프트를 그대로 재사용 중이라면 거의 확실합니다.",
+      "image": "assets/jack-dorsey-stanford-cover.jpg"
+    },
+    {
+      "layout": "clean",
+      "number": 2,
+      "headline": "모델만 바꾸고\n방식은 {accent}그대로라서{/accent}",
+      "body": "새 모델이 나왔다고 결과가 바로 좋아지진 않아요. 대부분 모델만 바꾸고 {accent}설정값과 일 시키는 방식{/accent}은 그대로 두거든요. 체감은 지금부터 소개할 {b}세팅 3가지{/b}에서 갈립니다."
+    },
+    {
+      "style": "cta_dark",
+      "label": "SAVE THE POST",
+      "title": "지금 저장하고\n{accent}세팅 바꿔보세요{/accent}",
+      "body": "팔로우하면 매주 클로드 활용법을\n카드뉴스로 받아볼 수 있어요"
+    }
+  ]
+}

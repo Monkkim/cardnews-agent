@@ -1,0 +1,52 @@
+{
+  "title": "클로드 인 슬랙 미니멀",
+  "handle_text": "AI TUSOL",
+  "style_family": "minimal",
+  "theme": { "preset": "claude" },
+  "cards": [
+    {
+      "type": "cover",
+      "style": "mono",
+      "title": "팀에서 일하는\nAI 에이전트",
+      "bg_image": "assets/jack-dorsey-sequoia-ai.jpg"
+    },
+    {
+      "layout": "editorial",
+      "kicker": "WHAT IT IS",
+      "tag": "IN YOUR CHANNELS",
+      "headline": "탭 속 챗봇이 아니라\n{accent}팀과 일하는 에이전트.{/accent}",
+      "subtitle": "채널을 지켜보다가 필요한 걸 먼저 꺼내놓는다 —\n묻기도 전에."
+    },
+    {
+      "layout": "editorial",
+      "number": 1,
+      "kicker": "AMBIENT MODE",
+      "tag": "PROACTIVE",
+      "headline": "묻기 전에 {accent}먼저 말한다.{/accent}",
+      "subtitle": "마감이 다가오면 초안을 미리 점검해서 고칠 부분을 짚어줘요."
+    },
+    {
+      "layout": "list",
+      "tag": "SKILL 01",
+      "copyright": "©2026",
+      "number": 1,
+      "title": "voice",
+      "subtitle": "로봇 말투부터 없애세요.",
+      "label": "THE SKILL",
+      "mono_label": "claude-skill / avoid-ai-writing",
+      "heading": "이 스킬이 하는 일:",
+      "bullets": [
+        "AI 특유의 패턴을 2단계로 탐지",
+        "43개 항목의 표현 교체 테이블 적용",
+        "클로드 글쓰기 1위 불만을 해결"
+      ],
+      "illustration": "assets/cli/notion_cli.png"
+    },
+    {
+      "style": "cta_dark",
+      "label": "SAVE THE POST",
+      "title": "지금 저장하고\n{accent}팀에 붙여보세요{/accent}",
+      "body": "팔로우하면 매주 클로드 활용법을\n카드뉴스로 받아볼 수 있어요"
+    }
+  ]
+}
