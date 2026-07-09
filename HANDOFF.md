@@ -1,67 +1,101 @@
 # HANDOFF — Cardnews Agent
 
-**작성일**: 2026-04-15
-**상태**: mono 스타일 1차 구현 완료, 다음 작업 대기
+**작성일**: 2026-04-15 / **최종 갱신**: 2026-07-09
+**상태**: 편집기 2차 + 이미지 팬 + 텍스트 정렬 구현·검증 완료, **전부 커밋됨** (`feature/canva-upload-helpers`)
 
 이 문서는 `/clear` 이후 새 세션에서 작업을 이어받기 위한 요약이다. CLAUDE.md는 **현재 상태의 스펙**, 이 파일은 **지금까지의 작업 흐름 + 다음에 할 일**을 담는다.
+
+<!-- AUTO-CHECKPOINT:START -->
+> **자동 체크포인트** — 2026-07-09 19:06 (트리거: compact) · 브랜치 `feature/canva-upload-helpers` · 최근 커밋 `075e95d Canva 업로드용 헬퍼 스크립트 2종 추가`
+>
+> 미커밋 변경:
+> - `M .claude/settings.json`
+> - `M .claude/skills/cardnews/example.md`
+> - `M .gitignore`
+> - `M CLAUDE.md`
+> - `M HANDOFF.md`
+> - `M cardnews_generator.py`
+> - `?? .agents/`
+> - `?? .claude/hooks/`
+> - `?? AGENTS.md`
+> - `?? assets/cli/`
+> - `?? assets/jack-dorsey-ai-cover.jpg`
+> - `?? assets/jack-dorsey-sequoia-ai.jpg`
+> - `?? assets/jack-dorsey-stanford-cover.jpg`
+> - `?? assets/skill-demos/`
+> - `?? build_editor.py`
+> - `... 외 5개`
+> 이 블록은 훅이 자동 갱신한다. 본문 이력이 이 시각보다 오래됐다면 문서 갱신을 고려할 것.
+<!-- AUTO-CHECKPOINT:END -->
 
 ---
 
 ## 1. 프로젝트 요약
 
-코드(Pillow) 기반 인스타 카드뉴스 PNG 생성기. Gemini/Anthropic 등 **외부 AI API는 일절 사용하지 않는다**. 사용자가 JSON으로 카드 데이터와 사진 경로를 넣으면 `python cardnews_generator.py --input X.json`으로 PNG가 출력된다.
+코드(Pillow) 기반 인스타 카드뉴스 PNG 생성기 + **브라우저 웹 편집기**. 외부 AI API는 일절 사용하지 않는다.
 
-- 원본: `Monkkim/marketing-agent`(private) 레포에서 카드뉴스 파트만 추출
-- 폰트: **Pretendard Variable** (`fonts/PretendardVariable.ttf`, v1.3.9) — ExtraBold 중심
+- 파이프라인 A (기존): JSON → `python cardnews_generator.py --input X.json` → PNG (glow/mono 스타일)
+- 파이프라인 B (신규, 2026-07-08): JSON → `python build_editor.py --input X.json` → `editor.html` → 브라우저에서 직접 편집 → 카드별 1080×1350 PNG 다운로드
+- 폰트: **Pretendard Variable** (`fonts/PretendardVariable.ttf`, v1.3.9)
 - 출력: 1080×1350 (4:5) PNG
 
 ---
 
-## 2. 지금까지 한 일 (시간순)
+## 2. 작업 이력 (시간순)
 
-1. **레포 클론·정리**
-   - `Monkkim/marketing-agent` 클론 후 카드뉴스 관련 파일만 남기고 정리
-   - 삭제: Threads 게시 스크립트 3개, `marketing/newsletter/thread/post-th` 스킬, `youtube_summarizer.py`, `test_photo.py`, `.claude/agents/youtube-researcher.md`, 과거 `output/*`, `youtube-channels.md`
-   - 유지: `cardnews_generator.py`, `.claude/skills/cardnews/`, `fonts/`, `assets/profile.jpg`, `.claude/settings*.json`
+### 2026-04-15 세션 (초기 구축)
+1. `Monkkim/marketing-agent`에서 카드뉴스 파트만 추출·정리, Gemini 의존성 전부 제거
+2. 폰트 NotoSansKR → Pretendard Variable 교체, 주요 키 ExtraBold 승격
+3. **Mono 스타일(독백 포맷)** 추가 — 레퍼런스 `@ai_tusol` "세컨드 펭귄" (순검정 배경 + 문단, 커버는 줄별 레드 하이라이트 + 하단 그라데이션, 프로필 footer 없음)
+4. 커버 타이틀 102px, 줄간격 1.18 / 문단 gap 0.75 등 미세조정
 
-2. **Gemini 제거** (`cardnews_generator.py`)
-   - 삭제 함수: `generate_photo_bg`, `generate_content_photo`, `generate_3d_icon`
-   - 삭제 import: `google.genai`, `dotenv`, `io`
-   - `main()`에서 `load_dotenv` / `GEMINI_API_KEY` 체크 / `client = genai.Client(...)` 제거
-   - asset 생성 루프에서 `icon_hint` / `bg_hint` / `photo_hint`의 AI 생성 분기 제거 (빈 프레임 또는 글로우 폴백)
+### 2026-04~06 (중간 세션들)
+- accent_color 오버라이드(glow), output 날짜별 폴더, Threads 게시 시스템(이후 분리), mono 스타일 커밋, Canva 업로드 헬퍼 2종
 
-3. **폰트 교체**
-   - `NotoSansKR-Variable` → `PretendardVariable`
-   - `orioncactus/pretendard` v1.3.9 공식 릴리스에서 다운로드
-   - `load_fonts()`에서 title/headline/summary/action/category/brand/point/quote_name을 **ExtraBold**로 승격
+### 2026-07-08 세션 1차 (웹 편집기)
+사용자 요구: 표지는 기존 Pillow 유지, **본문 카드를 @brodyautomates 레퍼런스 스타일로 교체**하고, 웹에서 텍스트/이미지/글자 크기·굵기를 직접 수정 + 카드별 PNG 다운로드.
 
-4. **Mono 스타일(독백 포맷) 추가** ← **핵심 디자인 오버홀**
-   - 레퍼런스: `@ai_tusol` "세컨드 펭귄이 되기로 했다" 12장 캐러셀
-   - 기존 glow 스타일은 그대로 유지, `style: "mono"` 분기 추가(하위호환)
-   - 신규 함수:
-     - `create_black_bg()` — 순검정 배경
-     - `render_mono_cover(img, card, fonts)` — 하단 그라데이션 + 줄별 레드 하이라이트
-     - `render_mono_content(img, card, fonts)` — 문단 단위 본문(`\n\n` 구분)
-     - `_count_wrapped_lines()` — 래핑된 줄 수 계산 헬퍼
-   - 신규 폰트 키: `mono_title`(102 ExtraBold), `mono_body`(34 SemiBold), `mono_caption`(22 Medium)
-   - `render_card`에 `if style == "mono":` 분기 삽입
+1. **폴더 정리**: 루트의 ad-hoc JSON 3개(`cards_recent_thoughts` 등) → `data/`로 이동, `.DS_Store`/`data/` gitignore 추가
+2. **`editor/template.html`** (신규, 핵심 산출물): 서버 없는 단일 HTML 편집기
+   - 카드 스타일 3종: `feature`(테라코타 배경+다크 배지+2톤 헤드라인+터미널 위젯+점선 코너), `list`(크림 배경+꽃모양 넘버 뱃지+대형 타이틀+세리프 이탤릭 서브+다크네이비 불릿카드+일러스트), `cta_dark`(다크 라디얼+중앙 대형 타이포)
+   - 테마: `claude`/`bw`/`red`(#BE2323) 프리셋 + 배경/액센트/강조 커스텀 피커 (CSS 변수를 카드 요소 인라인으로 주입 — 내보내기에 테마 포함되게)
+   - 편집: contenteditable 인라인 수정, 우측 패널(크기/굵기 100~900/자간/행간/색), 선택영역 강조·볼드, 이미지 업로드(FileReader dataURL), 터미널 라인·불릿 추가/삭제/액센트 토글, 카드 복제/삭제/스타일 전환/추가
+   - 내보내기: SVG foreignObject → 캔버스 1080×1350 → PNG (카드당 ~1.1초). JSON 재내보내기(`{accent}`/`{b}` 마크업으로 역직렬화). localStorage 자동 저장 + "원본으로 초기화"
+3. **`build_editor.py`** (신규): 커버는 `cardnews_generator.render_card` 재사용해 Pillow로 렌더 → base64 임베드. 폰트(6.7MB)·일러스트도 base64 임베드 → self-contained ~11MB HTML. 기본 출력 `output/YYYY-MM-DD-Editor/editor.html`
+4. **`sample_feature.json`** (신규): 커버(mono) + feature 2장 + list 1장 + cta_dark 1장
+5. **브라우저 실전 검증** (claude-in-chrome + localhost 서버): 3종 스타일 렌더 확인, 내보낸 PNG가 화면과 픽셀 일치, 실다운로드 1080×1350 확인, 텍스트 편집→상태 동기화/오버라이드/테마 전환/재렌더 유지 전부 통과
+6. **문서 갱신**: CLAUDE.md(편집기 섹션+시행착오), `.claude/skills/cardnews/example.md`(새 스키마 예시)
 
-5. **커버 디자인 세부 조정** (사용자 피드백 반복)
-   - 초기: 좌하단 솔리드 레드 박스 → **줄별 하이라이트**로 변경
-   - 박스 통짜 X, 각 줄 텍스트 폭에 맞춰 레드 사각형만 그림
-   - 위치: x=76 (좌측 7%), y=870 (하단 1/3 라인)
-   - 폰트: 44 → 51 → 102 (점진적 확대, 최종 102px)
-   - 하단 그라데이션 추가 (글로우 스타일에서 차용, `MONO_TITLE_Y - 150`부터 350px 페이드)
-   - 상단 오버레이 제거 — 배경 사진 원본 밝기 유지
-   - 커버에서 **프로필 footer 생략** (풀블리드)
+**버그 2건 발견·수정** (CLAUDE.md 시행착오 섹션에도 기록):
+- Chrome에서 **blob URL로 SVG 로드 시 캔버스 taint** → toBlob 실패. `data:image/svg+xml` URI로 교체해 해결
+- 브라우저 폼 복원이 `<input type=color>`에 가짜 input 이벤트 발화 → 테마색 오염. `e.isTrusted` 가드로 해결
 
-6. **본문 카드 간격 미세조정**
-   - 줄간격(문단 내): `line_h × 1.22` → **1.18**
-   - 문단 사이 gap: `line_h × 1.10` → **0.75**
+### 2026-07-08 세션 2차 (편집기 대개편: 커버 편집 + 와이어프레임 + 패밀리)
+사용자 요구 5가지: ① 표지 룩 유지 + 글자 편집 가능 ② 와이어프레임 박스 조절(글자 연동, **Canva식 확정**) ③ 카드 안 모든 텍스트 편집 ④ 스타일 패밀리 3종(먼저 스타일 지정 후 제작, 카드별 배치 버튼) ⑤ 폰트는 **Pretendard 단일**(세리프 임베드 안 함, 사용자 확정).
 
-7. **샘플 5장 생성** (`sample_mono.json`, `output/mono/`)
-   - 1: 커버 (배경 사진 `/Users/user/Desktop/46af6a94-c374-468f-9dfb-e82526e40ab7.png`)
-   - 2~5: 독백 본문 (펭귄 비유, 퍼스트/세컨드 펭귄 스토리)
+1. **편집형 HTML 커버**: Pillow PNG 임베드 제거 → mono 커버 룩을 CSS로 재현 (left 76/top 851, 102px ExtraBold, `box-decoration-break: clone` 줄별 하이라이트, 그라데이션 top 720px부터 350px). 커버 `bg_image`는 data URL 임베드, 편집·와이어프레임·PNG 내보내기 전부 본문과 동일 파이프라인. 하이라이트 색은 `accent_color`(기본 #BE2323)
+2. **와이어프레임(Canva식)**: 블록 클릭 → #wire 오버레이(✥ 이동 / 모서리 4개 / 좌우 엣지). 코너=텍스트 fontSize·컨테이너 zoom 비례 스케일, 엣지=폭만, 몸통=translate 이동. `_ov[key]`에 `x/y/w/fs/zm` 저장 → 인라인 스타일이라 PNG·JSON에 자동 반영. 드래그 delta는 줌 배율로 나눠 실좌표 환산
+3. **스타일 패밀리**: 문서 `style_family`(terminal/minimal/clean) + 카드 `layout`. terminal=`standard/terminal-top/text-only/terminal-hero`, minimal=`editorial/list`, clean=단일(상단 이미지+블랙 패널+넘버 서클). 툴바 패밀리 픽커(전체 변환·필드 보존) + 카드별 레이아웃 셀렉트(+CTA 전환). 레거시 `style:"feature"/"list"` 자동 migrate
+4. **전 텍스트 편집**: `swipe_text`/`page_label`/`follow_text` 등 고정 문구도 data-bind로 편집 가능. 이미지 교체는 **더블클릭**으로 변경(단일 클릭=와이어프레임 선택)
+5. **build_editor.py**: 커버 Pillow 렌더 제거, 임베드 필드 `illustration/image/bg_image`. 결과물 9.2MB(이전 10.8)
+6. **샘플 3종**: sample_feature(터미널)/sample_minimal/sample_clean + CLAUDE.md·example.md 갱신
+
+**버그 2건 추가 발견·수정** (CLAUDE.md 시행착오에도 기록):
+- **폼 복원이 `<select>`에도 가짜 change 발화** → 레이아웃/필드 통째 오염(미니멀 덱이 터미널 카드로 변조). change 핸들러 `e.isTrusted` 가드 + `autocomplete="off"`로 해결
+- PNG 내보내기의 빈 이미지 슬롯 제거가 clean 카드 골격을 무너뜨림(넘버 서클 잘림) → clean 상단 미디어는 유지하고 안내 문구만 비움
+
+**검증**(localhost + claude-in-chrome; 이번 세션은 확장 스크린샷이 불안정해 JS 검증 + PNG를 로컬 수신 서버(POST 8743)로 받아 시각 확인): 커버 편집/하이라이트 유지/픽셀 #BE2323 일치·Pillow 룩 동등, 와이어프레임 이동/코너/엣지 → 내보내기 반영, 패밀리 전환·레이아웃 렌더(standard/terminal-top/text-only/editorial/list/clean±이미지), 고정 텍스트 편집, JSON에 style_family/layout/_ov 포함 — 전부 통과.
+
+### 2026-07-09 세션들 (병행 작업: 이미지 팬 + 텍스트 정렬 + 생성기 확장) ← 최신
+같은 저장소에서 두 세션이 병행 작업. 충돌 방지를 위해 텍스트 정렬은 **git worktree**(`feature/text-align` 브랜치)에서 개발·검증 후 본 저장소에 재적용하는 방식으로 통합.
+
+1. **이미지 팬(Canva식)** (병행 세션): cover로 잘린 이미지(clean 상단 미디어, mono 커버 배경)를 드래그해 프레임 안에서 위치 이동 — `object-position` 조정, `_ov["__img:<필드>"]`에 `px/py`(%) 저장. contain 이미지는 팬 비활성
+2. **텍스트 정렬 (좌/가운데/우)** (이 세션): 블록 선택 → 우측 패널 `[좌|중|우]` 버튼. `_ov[key].ta`에 저장(인라인 `text-align`) → PNG/JSON/localStorage/fReset 자동 연동. 활성 버튼 재클릭 시 기본 정렬 복귀. 설계 문서는 `feature/text-align` 브랜치의 `docs/superpowers/specs/2026-07-09-text-align-design.md`
+   - 검증(localhost + chrome JS): 적용/토글/재렌더 유지/fReset/localStorage(400ms 디바운스 주의)/이미지 팬 `px/py`와 `applyOvTo` 공존 — 전부 통과
+3. **생성기 mono 커버 파라미터화**: `mono_title_x/y/size`, `side_art`(+`side_art_size/x/y`), `load_font` 폰트 경로 인자 — 카드 JSON에서 커버 배치 오버라이드 가능
+4. **AGENTS.md + `.agents/skills/`**: Codex용 프로젝트 가이드(CLAUDE.md 동등 맥락) 및 스킬 사본
+5. **HANDOFF 자동화 훅**(`.claude/hooks/` + settings.json): SessionStart 자동 로드, PreCompact/SessionEnd 자동 체크포인트
+6. **에셋 추가**: `assets/cli/`(CLI 로고·아트), `assets/skill-demos/`(디자인 스킬 데모 6종), jack-dorsey 사진 3장, `design_skills_cards.json`(clean 패밀리 실전 덱)
 
 ---
 
@@ -69,122 +103,107 @@
 
 | 파일 | 용도 | 최근 상태 |
 |---|---|---|
-| `cardnews_generator.py` | 메인 생성기 (mono + glow) | 동작 확인 완료 |
-| `sample_mono.json` | mono 5장 샘플 | 커버에 실제 사진 경로 포함 |
-| `sample_cards.json` | glow 샘플 (하위호환 테스트용) | 동작 확인 완료 |
-| `fonts/PretendardVariable.ttf` | 메인 폰트 | ✓ |
-| `fonts/NotoSansKR-Variable.ttf` | 폴백 | ✓ |
-| `assets/profile.jpg` | 프로필 원형 이미지 | ✓ |
-| `.claude/skills/cardnews/SKILL.md` | `/cardnews` 스킬 | **⚠ mono 미반영** — 갱신 필요 |
-| `.claude/skills/cardnews/example.md` | JSON 구조 가이드 | **⚠ mono 미반영** — 갱신 필요 |
-| `CLAUDE.md` | 프로젝트 가이드 | 이번 세션에서 갱신 완료 |
-| `HANDOFF.md` | 이 파일 | 이번 세션에서 생성 |
+| `cardnews_generator.py` | Pillow 생성기 (mono + glow, CLI 전용 파이프라인) | 동작 확인 |
+| `build_editor.py` | 웹 편집기 빌더 (커버 Pillow 렌더 제거, `bg_image/image/illustration` 임베드) | 2차 갱신, 검증 완료 |
+| `editor/template.html` | 편집기 템플릿 (플레이스홀더: `__CARDS_JSON__`, `__FONT_B64__`, `__DOC_TITLE__`) — 패밀리 3종+편집형 커버+와이어프레임 | 2차 전면 개편, 검증 완료 |
+| `sample_feature.json` | terminal 패밀리 샘플 (standard/terminal-top/text-only) | 2차 갱신 |
+| `sample_minimal.json` / `sample_clean.json` | minimal / clean 패밀리 샘플 | 2차 신규 |
+| `sample_mono.json` / `sample_cards.json` | 기존 스타일 샘플 | 유지 |
+| `data/*.json` | 과거 생성 데이터 (gitignore) | 루트에서 이동됨 |
+| `output/2026-07-08-Editor/editor.html` | 빌드된 편집기 (9.2MB, 2차 기준) | 사용자 확인 대기 |
+| `.claude/hooks/` + `.claude/settings.json` | HANDOFF 자동 체크포인트(PreCompact/SessionEnd)·자동 로드(SessionStart) 훅 | 신규, 검증 완료 |
+| `.claude/skills/cardnews/example.md` | JSON 가이드 | 새 스키마 섹션 추가됨 |
+| `.claude/skills/cardnews/SKILL.md` | `/cardnews` 스킬 | **⚠ 편집기 워크플로우 미반영** — 갱신 필요 |
+| `CLAUDE.md` | 프로젝트 가이드 | 갱신 완료 |
 
-⚠ = 다음 세션에서 업데이트해야 할 항목
+**커밋 상태**: 2026-07-09에 전부 커밋됨 (브랜치 `feature/canva-upload-helpers`, 논리 단위 4커밋: 편집기 / 생성기+에셋 / 훅+AGENTS / HANDOFF). 텍스트 정렬 개발 기록은 `feature/text-align` 브랜치에 별도 보존.
 
 ---
 
-## 4. 핵심 디자인 상수 (튜닝 포인트)
+## 4. 새 JSON 스키마 (편집기용) 요약
 
-`cardnews_generator.py` 상단부에 정의됨.
-
-```python
-# 캔버스
-W, H = 1080, 1350              # 4:5 인스타 세로
-SAFE_TOP, SAFE_BOTTOM = 135, 1215  # 1:1 세이프존
-
-# Mono 커버 타이틀
-MONO_TITLE_X = 76              # 좌측 ~7% (= 108 - 3% of W)
-MONO_TITLE_Y = 870             # 하단 1/3 라인
-MONO_HL_PAD_X = 14             # 줄별 하이라이트 좌우 패딩
-MONO_HL_PAD_Y_TOP = 2
-MONO_HL_PAD_Y_BOT = 4
-# → 하단 그라데이션: MONO_TITLE_Y - 150 부터 350px 페이드, max alpha 200
-
-# Mono 본문 (render_mono_content 안)
-body_sp = int(line_h × 1.18)   # 문단 내 줄간격
-para_gap = int(line_h × 0.75)  # 문단 사이 gap
-
-# 폰트 크기 (load_fonts)
-mono_title    = 102 ExtraBold
-mono_body     =  34 SemiBold
-mono_caption  =  22 Medium
+```json
+{
+  "title": "...", "handle_text": "AI TUSOL",
+  "style_family": "terminal | minimal | clean",
+  "theme": { "preset": "claude | bw | red" },
+  "cards": [
+    { "type": "cover", "style": "mono", "title": "...", "bg_image": "...", "accent_color": "#BE2323" },
+    { "layout": "standard", "kicker": "...", "headline": "{accent}2톤{/accent}", "body": "{b}볼드{/b}",
+      "terminal": { "title": "...", "lines": [{ "text": "...", "accent": true }] } },
+    { "layout": "editorial", "kicker": "...", "tag": "...", "number": 1, "headline": "...", "subtitle": "...", "image": "path" },
+    { "layout": "list", "tag": "SKILL 01", "number": 1, "title": "...", "subtitle": "...",
+      "label": "...", "mono_label": "...", "heading": "...", "bullets": ["..."], "illustration": "path" },
+    { "layout": "clean", "number": 1, "headline": "...", "body": "...", "image": "path" },
+    { "style": "cta_dark", "label": "...", "title": "...", "body": "..." }
+  ]
+}
 ```
+- terminal 레이아웃: `standard`/`terminal-top`/`text-only`/`terminal-hero` · minimal: `editorial`/`list` · clean: `clean`
+- 레거시 `style:"feature"/"list"`는 migrate()가 자동 이관. 이미지 경로는 JSON 기준 상대경로 OK (빌드 시 base64 임베드)
+- 편집기 내부 필드 `_ov`(크기/굵기/색 + 와이어프레임 `x/y/w/fs/zm`)는 JSON 내보내기에 포함됨 — 재빌드해도 유지
+- 고정 문구 오버라이드 필드: `page_label`, `swipe_text`, `follow_text`
+
+## 5. 편집기 기술 결정 (변경 시 주의)
+
+- **PNG 내보내기 = SVG foreignObject + data URI** (라이브러리 無). blob URL 금지 (taint)
+- SVG-as-image는 외부 리소스 로딩 불가 → 폰트/이미지 전부 data URI 필수. file://에선 fetch/XHR도 막히므로 base64 임베드는 빌드 타임(Python)에 수행
+- 카드 DOM은 실제 1080×1350px, 표시만 `transform: scale(var(--zoom))` — 내보내기 시 `transform:none`
+- 테마 CSS 변수는 `:root`가 아니라 **각 `.card` 인라인 스타일**에 주입 (클론·내보내기에 따라가게)
+- 폰트 임베딩이 무거우면(10.8MB): fonttools 서브셋팅이 다음 최적화 후보 (v1 미적용)
 
 ---
 
-## 5. 다음 작업 후보 (우선순위)
+## 6. 다음 작업 후보 (우선순위)
 
-### A. 픽토그램/인포그래픽 지원 🚀 (사용자가 다음으로 하겠다고 명시함)
-레퍼런스 카드에 나온 다리 라인아트, 펭귄 실루엣, 음식→펭귄 화살표 도식 등을 코드로 표현.
-
-**접근 옵션**:
-1. **Pillow `ImageDraw` 기본 도형** — 선/원/사각형 조합으로 간단한 픽토그램. 의존성 추가 없음. 한계: 복잡한 실루엣은 힘듦.
-2. **SVG 에셋 라이브러리** — `assets/pictograms/`에 미리 준비한 PNG/SVG 아이콘을 로드해서 배치. Pillow로 PNG 얹으면 됨. 권장.
-3. **`cairosvg` 도입** — SVG를 PNG로 런타임 변환. 의존성 1개 추가. 대량 아이콘 사용 시 유리.
-
-**추천 구현 순서**:
-1. `.claude/skills/cardnews/pictograms/` 폴더에 투명 배경 PNG 10~20개 모음(펭귄 실루엣/다리/화살표/물고기/체크마크 등)
-2. JSON에 `"pictogram": "penguin_silhouette"` 필드 추가 → 카드 렌더 시 해당 PNG를 지정 위치에 `.paste()`
-3. 위치/크기 옵션: `"pictogram_position": "top-right" / "bottom-right" / ...`, `"pictogram_size": 320`
-
-### B. Mono 스킬 문서 갱신
-- `.claude/skills/cardnews/SKILL.md`: 현재 glow 기준만 설명됨 → `style: "mono"` 설명 + 독백 포맷 작성 가이드 추가
-- `.claude/skills/cardnews/example.md`: JSON 구조 테이블에 `style` 필드 추가, mono 예시 블록 추가
-
-### C. Full 12장 샘플 JSON
-레퍼런스 12장을 그대로 구현해서 `sample_mono_full.json`으로 저장 → 재사용 가능한 레이아웃 템플릿 확보.
-
-### D. Mono accent_color 오버라이드
-glow에는 이미 `card["accent_color"]` 지원됨 → `render_mono_cover`와 `render_mono_content`에도 동일 파싱 로직 적용.
-
-### E. 저장/공유 편의
-- CLI 플래그 `--open` — 생성 후 Finder/이미지뷰어로 바로 열기
-- `--preview` — 첫 장만 생성해서 빠른 확인
+### A. `/cardnews` SKILL.md에 편집기 분기 추가
+- "편집 가능한 카드뉴스로 만들어줘" → 새 스키마 JSON 작성 → `build_editor.py` 실행 → editor.html 경로 안내
+### B. 폰트 서브셋팅 (fonttools) — editor.html 9.2MB → ~3MB
+### C. feature 카드 변형: 터미널 대신 이미지/인용 위젯 슬롯
+### D. 기존 후보 유지: 픽토그램 지원, mono accent_color 오버라이드, 12장 풀 샘플
 
 ---
 
-## 6. 자주 쓰는 명령
+## 7. 자주 쓰는 명령
 
 ```bash
-# mono 샘플 재생성
+# 웹 편집기 빌드 + 열기
+.venv/bin/python build_editor.py --input sample_feature.json
+open "output/2026-07-08-Editor/editor.html"
+
+# 기존 Pillow 파이프라인
 python cardnews_generator.py --input sample_mono.json --output-dir output/mono
 
-# glow 하위호환 테스트
-python cardnews_generator.py --input sample_cards.json --output-dir output/sample
-
-# 결과 Finder에서 열기
-open "/Users/user/My Agent/Cardnews Agent/output/mono"
-
-# 구문 체크만
-python3 -c "import ast; ast.parse(open('cardnews_generator.py').read())"
+# 편집기 자동화 검증 (chrome 확장은 file:// 불가 → 임시 서버)
+cd output/2026-07-08-Editor && python3 -m http.server 8742
 ```
 
 ---
 
-## 7. 사용자 지시사항 누적 (중요 결정들)
+## 8. 사용자 지시사항 누적 (중요 결정들)
 
-- **외부 AI API 금지** — 코드만으로 렌더링 (처음 제거함)
-- **Pretendard ExtraBold 우선** — 모든 타이틀/헤드라인/본문 강조는 ExtraBold
-- **레드 하이라이트는 줄별** — 통짜 박스 X, 각 줄 텍스트 폭에 맞춤
-- **mono 커버는 프로필 footer 없음** — 풀블리드 유지
-- **사진은 사용자가 직접 제공** — `bg_image` / `photo` 필드 경로 주입
-- **인포그래픽은 다음 단계** — 이번 세션에서는 미구현
-
----
-
-## 8. 알려진 이슈 / 한계
-
-- `_count_wrapped_lines`는 공백 기반 워드랩 가정 — 한국어는 줄바꿈(`\n`)을 직접 넣는 게 안전
-- mono 본문에 사진(`photo`) 넣으면 `place_content_photo`가 glow 기준 위치로 배치 — mono 전용 포토 슬롯 튜닝 필요 시 별도 함수화
-- `render_mono_content`에서 `accent_color` 오버라이드 미지원 (glow만 지원)
-- 샘플 1장의 절대 경로(`/Users/user/Desktop/...`)가 `sample_mono.json`에 박혀있음 — 다른 머신에서 재현 시 경로 교체 필요
+- **외부 AI API 금지** — 코드만으로 렌더링
+- **표지는 Pillow mono 커버 그대로** — 편집기에선 표시+다운로드만, 편집 불가
+- **본문은 brodyautomates 스타일 3종** — 사용자가 레퍼런스 스크린샷 6장 제공함
+- 색상은 오렌지 고정이 아니라 **프리셋+커스텀 피커로 선택 가능**해야 함 (사용자 명시)
+- 글자 **크기·굵기 조절 필수** (가변폰트 슬라이더로 구현)
+- Pretendard ExtraBold 우선, 레드 하이라이트는 줄별, 사진은 사용자 직접 제공
 
 ---
 
-## 9. 세션 재개 체크리스트
+## 9. 알려진 이슈 / 한계
 
-1. `ls output/mono/` — 마지막으로 만든 PNG 5장 있는지
-2. `python cardnews_generator.py --input sample_mono.json --output-dir /tmp/test` — 재생성 동작 확인
-3. 위 "다음 작업 후보"에서 사용자가 선택한 항목부터 진행
-4. 디자인 미세조정 요청이면 §4 상수 기준으로 튜닝
+- editor.html 10.8MB (폰트 원본 임베드) — 열기/내보내기 체감 OK, 서브셋팅으로 개선 여지
+- list 카드 서브타이틀의 세리프 이탤릭은 시스템 폰트 폴백 — 한글은 머신에 따라 다르게 보일 수 있음
+- 편집기 localStorage는 `title` 키 기준 — 같은 제목으로 재빌드하면 이전 편집이 남아있음 ("원본으로 초기화"로 해제)
+- claude-in-chrome 확장은 file:// 자동화 불가 (사용자 수동 사용에는 무관)
+- **이 프로젝트에서 Explore/Plan 서브에이전트가 빈 응답 반환** (OMC 훅 간섭 추정) — 직접 Read/Bash로 탐색할 것
+- 기존: `_count_wrapped_lines` 공백 워드랩 가정, mono `accent_color` 미지원
+
+---
+
+## 10. 세션 재개 체크리스트
+
+1. `git status` — 깨끗해야 정상 (2026-07-09 전부 커밋됨). 미커밋이 보이면 병행 세션 잔여물일 수 있으니 내용 확인 후 처리
+2. `.venv/bin/python build_editor.py --input sample_feature.json` → 브라우저에서 열려 편집·다운로드 되는지 스모크 테스트
+3. 다음 작업은 §6 후보에서 사용자 선택 따라
