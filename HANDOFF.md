@@ -1,30 +1,21 @@
 # HANDOFF — Cardnews Agent
 
-**작성일**: 2026-04-15 / **최종 갱신**: 2026-07-09
-**상태**: 편집기 2차 + 이미지 팬 + 텍스트 정렬 구현·검증 완료, **전부 커밋됨** (`feature/canva-upload-helpers`)
+**작성일**: 2026-04-15 / **최종 갱신**: 2026-07-28
+**상태**: 편집기 3기능(카드 순서조정·마크 제거·인스타 실시간 미리보기) 구현·검증·커밋 완료 (`feature/canva-upload-helpers`)
 
 이 문서는 `/clear` 이후 새 세션에서 작업을 이어받기 위한 요약이다. CLAUDE.md는 **현재 상태의 스펙**, 이 파일은 **지금까지의 작업 흐름 + 다음에 할 일**을 담는다.
 
 <!-- AUTO-CHECKPOINT:START -->
-> **자동 체크포인트** — 2026-07-09 19:06 (트리거: compact) · 브랜치 `feature/canva-upload-helpers` · 최근 커밋 `075e95d Canva 업로드용 헬퍼 스크립트 2종 추가`
+> **자동 체크포인트** — 2026-07-28 10:08 (트리거: compact) · 브랜치 `feature/canva-upload-helpers` · 최근 커밋 `d89618c HANDOFF.md 갱신: 2026-07-09 세션 이력(이미지 팬·텍스트 정렬·생성기 확장) 반영`
 >
 > 미커밋 변경:
-> - `M .claude/settings.json`
-> - `M .claude/skills/cardnews/example.md`
-> - `M .gitignore`
 > - `M CLAUDE.md`
 > - `M HANDOFF.md`
-> - `M cardnews_generator.py`
-> - `?? .agents/`
-> - `?? .claude/hooks/`
-> - `?? AGENTS.md`
-> - `?? assets/cli/`
-> - `?? assets/jack-dorsey-ai-cover.jpg`
-> - `?? assets/jack-dorsey-sequoia-ai.jpg`
-> - `?? assets/jack-dorsey-stanford-cover.jpg`
-> - `?? assets/skill-demos/`
-> - `?? build_editor.py`
-> - `... 외 5개`
+> - `M editor/template.html`
+> - `?? assets/fable5-now-showing.png`
+> - `?? assets/hermes-agent-poster.png`
+> - `?? assets/hermes-agent.png`
+> - `?? sample_codex.json`
 > 이 블록은 훅이 자동 갱신한다. 본문 이력이 이 시각보다 오래됐다면 문서 갱신을 고려할 것.
 <!-- AUTO-CHECKPOINT:END -->
 
@@ -86,7 +77,7 @@
 
 **검증**(localhost + claude-in-chrome; 이번 세션은 확장 스크린샷이 불안정해 JS 검증 + PNG를 로컬 수신 서버(POST 8743)로 받아 시각 확인): 커버 편집/하이라이트 유지/픽셀 #BE2323 일치·Pillow 룩 동등, 와이어프레임 이동/코너/엣지 → 내보내기 반영, 패밀리 전환·레이아웃 렌더(standard/terminal-top/text-only/editorial/list/clean±이미지), 고정 텍스트 편집, JSON에 style_family/layout/_ov 포함 — 전부 통과.
 
-### 2026-07-09 세션들 (병행 작업: 이미지 팬 + 텍스트 정렬 + 생성기 확장) ← 최신
+### 2026-07-09 세션들 (병행 작업: 이미지 팬 + 텍스트 정렬 + 생성기 확장)
 같은 저장소에서 두 세션이 병행 작업. 충돌 방지를 위해 텍스트 정렬은 **git worktree**(`feature/text-align` 브랜치)에서 개발·검증 후 본 저장소에 재적용하는 방식으로 통합.
 
 1. **이미지 팬(Canva식)** (병행 세션): cover로 잘린 이미지(clean 상단 미디어, mono 커버 배경)를 드래그해 프레임 안에서 위치 이동 — `object-position` 조정, `_ov["__img:<필드>"]`에 `px/py`(%) 저장. contain 이미지는 팬 비활성
@@ -97,6 +88,17 @@
 5. **HANDOFF 자동화 훅**(`.claude/hooks/` + settings.json): SessionStart 자동 로드, PreCompact/SessionEnd 자동 체크포인트
 6. **에셋 추가**: `assets/cli/`(CLI 로고·아트), `assets/skill-demos/`(디자인 스킬 데모 6종), jack-dorsey 사진 3장, `design_skills_cards.json`(clean 패밀리 실전 덱)
 
+### 2026-07-28 세션 (편집기 3기능: 카드 순서조정 + 마크 제거 + 인스타 실시간 미리보기) ← 최신
+"클로드 코드 안에서 코덱스 부르기" 6장 카드뉴스(terminal 패밀리, 소스 `sample_codex.json`)를 먼저 제작한 뒤, 사용자 요청으로 편집기 편의 기능 3종을 **순차 구현·개별 검증**. 전부 `editor/template.html` 단일 파일에서 완결.
+
+1. **카드 순서 조정(캔바식 ↑/↓)**: 각 카드 우상단 `.reorder`(↑/↓) → `state.cards` 인접 스왑 후 `renderAll`. 표지는 버튼 미부여(맨 앞 고정), 첫 콘텐츠의 ↑·마지막의 ↓는 `disabled`(표지 자리 침범 방지). slot-tools(`.ui`, `.card-scale` 밖)이라 PNG 자동 제외
+2. **AI TUSOL 마크 카드에서 전부 제거**: renderFeature(상단 크레딧)·renderClean(cl-chip)·renderEditorial(e-foot)·renderList(l-meta)·renderCta(c-foot)의 `__handle` span 삭제. 터미널 상단은 페이지번호(`01 OF 06`)만 유지. `state.handle_text`는 인스타 미리보기 계정명으로 존치
+3. **우측 인스타 실시간 미리보기**: 패널(`#panel`) 상단에 인스타 게시물 UI 전체(상태바·프로필헤더·♡💬✈🔖·좋아요수·캡션·하단탭바; 아이콘 인라인 SVG). `updatePhone()`가 `phoneIdx` 카드를 `cloneNode`→`transform:scale(w/1080)`로 미러링. `saveState()`에 `schedulePhone()`(rAF 스로틀) 훅 → 모든 편집(input/슬라이더/와이어/정렬/색)이 실시간 반영. `focusin`에서 `phoneIdx=selCardIdx`로 편집 중 카드 자동 포커스. 하단 `‹ n/total ›` 스와이프(경계 disabled)
+
+**검증**(localhost:8770 + claude-in-chrome JS/실클릭): ①스왑·경계·표지고정 ②전 카드 'TUSOL' 미표시(state엔 유지) ③실클릭 자동포커스·실타이핑 실시간 반영·스와이프 동작, PNG 내보내기 회귀 없음(내보내기 카드 안 UI 미포함, toBlob 미탁트, 1080×1350) — 전부 통과.
+- 산출물: `output/2026-07-28-Codex-Editor/editor.html`(11MB), 소스 `sample_codex.json`
+- 주의: 미리보기 갱신은 rAF 기반이라 **백그라운드 탭에선 지연**(포그라운드 정상) — 자동화에서 `await rAF`는 hang 가능
+
 ---
 
 ## 3. 현재 파일 상태
@@ -105,8 +107,9 @@
 |---|---|---|
 | `cardnews_generator.py` | Pillow 생성기 (mono + glow, CLI 전용 파이프라인) | 동작 확인 |
 | `build_editor.py` | 웹 편집기 빌더 (커버 Pillow 렌더 제거, `bg_image/image/illustration` 임베드) | 2차 갱신, 검증 완료 |
-| `editor/template.html` | 편집기 템플릿 (플레이스홀더: `__CARDS_JSON__`, `__FONT_B64__`, `__DOC_TITLE__`) — 패밀리 3종+편집형 커버+와이어프레임 | 2차 전면 개편, 검증 완료 |
+| `editor/template.html` | 편집기 템플릿 (플레이스홀더: `__CARDS_JSON__`, `__FONT_B64__`, `__DOC_TITLE__`) — 패밀리 3종+편집형 커버+와이어프레임+**카드 순서조정+인스타 미리보기** | 3차: 순서조정·마크제거·인스타 미리보기 추가, 검증 완료 |
 | `sample_feature.json` | terminal 패밀리 샘플 (standard/terminal-top/text-only) | 2차 갱신 |
+| `sample_codex.json` | "코덱스 부르기" 6장 실전 덱 (terminal, 2026-07-28) | 신규 |
 | `sample_minimal.json` / `sample_clean.json` | minimal / clean 패밀리 샘플 | 2차 신규 |
 | `sample_mono.json` / `sample_cards.json` | 기존 스타일 샘플 | 유지 |
 | `data/*.json` | 과거 생성 데이터 (gitignore) | 루트에서 이동됨 |

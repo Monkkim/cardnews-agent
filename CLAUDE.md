@@ -60,7 +60,7 @@ python build_editor.py --input sample_feature.json
 |---|---|---|
 | `terminal` (스타일 1) | 테라코타+배지+터미널 위젯 | `standard` / `terminal-top` / `text-only` / `terminal-hero` |
 | `minimal` (스타일 2) | 크림 미니멀 | `editorial`(2톤 세리프풍 헤드라인+목업 슬롯) / `list`(꽃뱃지+불릿카드) |
-| `clean` (스타일 3, 짐코딩풍) | 상단 이미지+블랙 패널 | `clean` (넘버 서클+2톤 헤드라인, 이미지 없으면 그라데이션 폴백) |
+| `clean` (스타일 3, 짐코딩풍) | 상단 이미지+블랙 패널 | `clean` (2톤 헤드라인 + 흰색(#FFFFFF) 본문, 이미지 없으면 그라데이션 폴백) |
 
 - CTA(`style: "cta_dark"`)는 패밀리 공용 마무리 카드. 레거시 `style:"feature"/"list"`는 자동 이관(migrate)
 - **표지도 HTML로 렌더·편집 가능** — mono 커버 룩(사진+하단 그라데이션+줄별 레드 하이라이트)을 CSS로 재현. 줄별 하이라이트는 `box-decoration-break: clone`이라 편집·줄바꿈에도 유지. 하이라이트 색은 카드 `accent_color`(기본 #BE2323)
@@ -68,8 +68,12 @@ python build_editor.py --input sample_feature.json
 - **이미지 팬(Canva식)**: cover로 잘린 이미지(clean 상단 미디어, mono 커버 배경)를 **직접 드래그**하면 프레임 안에서 사진 위치 이동 — `object-position` 조정, `_ov["__img:<필드>"]`에 `px/py`(%) 저장. contain 이미지(에디토리얼 목업 등)는 잘림 여분이 없어 팬 비활성
 - 카드 안 모든 텍스트 편집 가능 (SWIPE →, 페이지 라벨, Follow → 등 고정 텍스트 포함 — `swipe_text`/`page_label`/`follow_text` 필드)
 - **텍스트 정렬**: 블록 선택 → 우측 패널 [좌|중|우] 버튼. `_ov[key].ta`에 저장(인라인 `text-align`)돼 PNG·JSON·localStorage·초기화 자동 연동. 활성 버튼 재클릭 시 기본 정렬 복귀
+- **카드 순서 조정(Canva식)**: 각 카드 우상단 `.reorder`(↑/↓)로 `state.cards` 인접 스왑 후 `renderAll`. 표지는 버튼 미부여(맨 앞 고정), 첫 콘텐츠의 ↑·마지막의 ↓는 `disabled`(표지 자리 침범 방지). slot-tools는 `.card-scale` 밖 `.ui`라 PNG에 미포함
+- **핸들 마크(AI TUSOL) 비표시**: 모든 카드 렌더(터미널 크레딧·클린 알약·에디토리얼/리스트/CTA)에서 `__handle` span 제거 — 카드 위엔 계정 마크가 찍히지 않는다(터미널 상단은 페이지번호만). `state.handle_text`는 인스타 미리보기 계정명으로만 사용
+- **인스타 실시간 미리보기**: 우측 패널 상단에 인스타 게시물 목업(상태바·프로필헤더·♡💬✈🔖·좋아요수·캡션·하단탭바, 아이콘 인라인 SVG). `updatePhone()`가 `phoneIdx` 카드를 `cloneNode`→`scale(w/1080)`로 미러링, `saveState()`의 `schedulePhone()`(rAF 스로틀)로 모든 편집이 실시간 반영. `focusin` 시 편집 중 카드로 자동 포커스, 하단 `‹ n/total ›`로 스와이프. 폰은 편집 UI라 PNG/JSON과 무관
 - 마크업: `{accent}...{/accent}` 2톤 강조, `{b}...{/b}` 볼드
 - 테마: `theme.preset` = `"claude"`(테라코타) / `"bw"` / `"red"`(#BE2323) + 배경/액센트/강조색 커스텀 피커
+  - **액센트는 프리셋 3종 모두 `#E72323` 고정** — 어떤 프리셋을 골라도 강조색이 흔들리지 않게 통일한 값. 카드별 커스텀 피커로만 덮어쓸 수 있다
 - 이미지 교체는 **더블클릭** (단일 클릭은 와이어프레임 선택), 글자 크기/굵기(가변폰트 100~900)/자간/행간/색상 슬라이더, 카드 복제/삭제/추가, 카드별 1080×1350 PNG 다운로드, JSON 재내보내기, localStorage 자동 저장
 - editor.html은 폰트+이미지 base64 임베드로 self-contained (~9MB) — file:// 더블클릭으로 동작
 
@@ -78,7 +82,7 @@ python build_editor.py --input sample_feature.json
 - SVG-as-image 안에서는 외부 리소스 로딩 금지 → 폰트/이미지 전부 data URI 임베드 필수 (file://에선 fetch도 막힘)
 - 색상 입력(`<input type=color>`)에 브라우저 폼 복원이 가짜 input 이벤트를 발화할 수 있음 → `e.isTrusted` 체크 필수
 - **`<select>`(레이아웃 셀렉트)도 동일** — 폼 복원발 가짜 change가 카드 레이아웃/필드를 통째로 오염시킴. change 핸들러에 `e.isTrusted` 가드 + `autocomplete="off"` 필수
-- PNG 내보내기 시 빈 이미지 슬롯은 제거하되, **clean 상단 미디어는 레이아웃 골격이라 유지**(안내 문구만 비움) — 제거하면 블랙 패널이 위로 밀려 넘버 서클이 잘림
+- PNG 내보내기 시 빈 이미지 슬롯은 제거하되, **clean 상단 미디어는 레이아웃 골격이라 유지**(안내 문구만 비움) — 제거하면 블랙 패널이 위로 밀려 상단 여백이 무너짐
 
 기본 출력: `output/YYYY-MM-DD-Cardnews/01.png, 02.png, ...`
 같은 날 2회 이상 실행 시: `YYYY-MM-DD-Cardnews(2)/` 형식으로 번호 부여.

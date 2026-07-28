@@ -271,13 +271,6 @@
   color: rgba(255,255,255,0.72); font-size: 30px;
 }
 .clean .cl-panel { flex: 1; background: #0B0B0B; padding: 100px 84px 70px; position: relative; }
-.clean .cl-num {
-  position: absolute; top: -44px; left: 84px;
-  width: 88px; height: 88px; border-radius: 50%;
-  background: var(--c-warm); color: var(--c-badge-fg);
-  font-size: 42px; font-weight: 800;
-  display: flex; align-items: center; justify-content: center;
-}
 .clean .cl-headline {
   font-size: 66px; font-weight: 800; line-height: 1.3;
   letter-spacing: -0.01em; color: #FFFFFF;
@@ -286,7 +279,7 @@
 .clean .cl-body {
   margin-top: 54px;
   font-size: 34px; font-weight: 500; line-height: 1.8;
-  color: #D6D6D6;
+  color: #FFFFFF;
 }
 .clean .cl-body .ac { color: var(--c-accent); font-weight: 700; }
 .clean .cl-body .bd { color: #FFFFFF; font-weight: 800; }
@@ -342,6 +335,10 @@ body {
   cursor: pointer; font-family: inherit;
 }
 .btn:hover { background: #3A3D45; }
+.btn:disabled { opacity: 0.3; cursor: default; }
+.btn:disabled:hover { background: #2E3138; }
+.slot-tools .reorder { margin-left: auto; display: flex; gap: 6px; }
+.slot-tools .reorder .btn { padding: 5px 12px; font-size: 15px; line-height: 1; }
 .btn.primary { background: #C15F3C; border-color: #C15F3C; color: #fff; }
 .btn.primary:hover { background: #D06B46; }
 .btn.fam.on, .btn.al.on { background: #C15F3C; border-color: #C15F3C; color: #fff; }
@@ -400,6 +397,59 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
 #panel .hint { font-size: 12px; color: #6C7078; line-height: 1.6; }
 #panel .btn { margin: 2px 4px 2px 0; }
 input[type=file] { display: none; }
+/* ---- 인스타 폰 실시간 미리보기 ---- */
+#pPhone { margin-bottom: 24px; }
+.phone { display: flex; justify-content: center; }
+.ph-frame {
+  width: 300px; background: #000; color: #fff;
+  border: 1px solid #333; border-radius: 30px; overflow: hidden;
+  box-shadow: 0 12px 34px rgba(0,0,0,0.55);
+  font-family: -apple-system, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+}
+.ph-status {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 16px 5px; font-size: 12px; font-weight: 700; color: #fff;
+}
+.ph-status-r { display: flex; align-items: center; gap: 5px; height: 12px; }
+.ph-header { display: flex; align-items: center; gap: 8px; padding: 7px 12px; }
+.ph-ava {
+  width: 30px; height: 30px; border-radius: 50%; flex: none; position: relative;
+  background: linear-gradient(135deg, #F58529, #DD2A7B 55%, #8134AF);
+}
+.ph-ava::after {
+  content: ''; position: absolute; inset: 2px; border-radius: 50%;
+  background: #2b2b2b; border: 2px solid #000;
+}
+.ph-user { flex: 1; line-height: 1.25; min-width: 0; }
+.ph-name { font-size: 12.5px; font-weight: 700; }
+.ph-sub { font-size: 10.5px; color: #b9b9b9; }
+.ph-more { color: #fff; font-size: 18px; letter-spacing: 1px; }
+.ph-media { width: 100%; aspect-ratio: 4 / 5; position: relative; overflow: hidden; background: #111; }
+.ph-media .card { position: absolute !important; top: 0; left: 0; margin: 0 !important; }
+.ph-actions { display: flex; align-items: center; gap: 14px; padding: 11px 12px 5px; color: #fff; }
+.ph-actions svg { width: 23px; height: 23px; }
+.ph-actions .ph-bk { margin-left: auto; }
+.ph-likes { padding: 2px 12px; font-size: 12.5px; font-weight: 700; }
+.ph-cap {
+  padding: 2px 12px 5px; font-size: 12px; line-height: 1.35; color: #eaeaea;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ph-cap b { font-weight: 700; margin-right: 5px; color: #fff; }
+.ph-nav {
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 9px 14px; border-top: 1px solid #1c1c1c; margin-top: 5px; color: #fff;
+}
+.ph-nav svg { width: 22px; height: 22px; }
+.ph-nav .ph-me { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg,#F58529,#DD2A7B); }
+.ph-arrows { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
+.ph-arrows button {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #2E3138; color: #E8E8EC; border: 1px solid #3D4048;
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.ph-arrows button:hover { background: #3A3D45; }
+.ph-arrows button:disabled { opacity: 0.3; cursor: default; }
+.ph-count { font-size: 12px; color: #9CA0A8; font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
 </style>
 </head>
 <body>
@@ -438,6 +488,47 @@ input[type=file] { display: none; }
 </div>
 
 <div id="panel">
+  <div class="grp" id="pPhone">
+    <h2>미리보기 (인스타그램)</h2>
+    <div class="phone">
+      <div class="ph-frame">
+        <div class="ph-status">
+          <span class="ph-time">9:41</span>
+          <span class="ph-status-r">
+            <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4.5" width="3" height="7.5" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity="0.4"/></svg>
+            <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4.5a12 12 0 0 1 16 0M3.5 7.5a8 8 0 0 1 11 0M6 10.5a4 4 0 0 1 6 0"/><circle cx="9" cy="12.5" r="1" fill="currentColor" stroke="none"/></svg>
+            <svg viewBox="0 0 26 13" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="1" width="21" height="11" rx="3"/><rect x="3" y="3" width="15" height="7" rx="1.5" fill="currentColor"/><rect x="23.5" y="4" width="2" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </div>
+        <div class="ph-header">
+          <div class="ph-ava"></div>
+          <div class="ph-user"><div class="ph-name"></div><div class="ph-sub">원본 오디오</div></div>
+          <div class="ph-more">⋯</div>
+        </div>
+        <div class="ph-media"></div>
+        <div class="ph-actions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          <svg class="ph-bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="ph-likes">좋아요 1,234개</div>
+        <div class="ph-cap"><b class="ph-cap-name"></b><span class="ph-cap-txt"></span></div>
+        <div class="ph-nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5l9-7 9 7V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8.5 3l2.5 5.5M15 3l2.5 5.5"/></svg>
+          <span class="ph-me"></span>
+        </div>
+      </div>
+    </div>
+    <div class="ph-arrows">
+      <button class="ph-prev" title="이전 카드">‹</button>
+      <span class="ph-count">1 / 1</span>
+      <button class="ph-next" title="다음 카드">›</button>
+    </div>
+  </div>
   <div class="grp" id="pText" style="display:none">
     <h2>선택한 텍스트</h2>
     <div class="row"><label>크기</label><input type="range" id="fSize" min="14" max="220" step="1"><span class="val" id="fSizeV"></span></div>
@@ -514,7 +605,7 @@ const FAMILIES = {
 const THEMES = {
   claude: {
     bg: '#A25A35', bgDeep: '#7E4123', fg: '#F4EBDF', fgSoft: '#E3CDB9', em: '#39220F',
-    dim: 'rgba(43,25,12,0.55)', accent: '#E8935B',
+    dim: 'rgba(43,25,12,0.55)', accent: '#E72323',
     badgeBg: '#26170C', badgeFg: '#F2E7D8',
     panel: '#171009', panelFg: '#E5D9C9', panelDim: '#8F8272',
     paper: '#ECE7DC', paperInk: '#181410', paperDim: '#948C7D', warm: '#BF5B2D', navy: '#1A2331',
@@ -522,7 +613,7 @@ const THEMES = {
   },
   bw: {
     bg: '#161616', bgDeep: '#050505', fg: '#F5F5F3', fgSoft: '#C9C9C6', em: '#8E8E8A',
-    dim: 'rgba(255,255,255,0.4)', accent: '#FFFFFF',
+    dim: 'rgba(255,255,255,0.4)', accent: '#E72323',
     badgeBg: '#F5F5F3', badgeFg: '#111111',
     panel: '#222222', panelFg: '#EDEDEA', panelDim: '#8A8A86',
     paper: '#F4F3F0', paperInk: '#101010', paperDim: '#8F8F8B', warm: '#1A1A1A', navy: '#161616',
@@ -530,7 +621,7 @@ const THEMES = {
   },
   red: {
     bg: '#8E1E1E', bgDeep: '#5C0F0F', fg: '#F6EDE6', fgSoft: '#E4C9BD', em: '#2A0D09',
-    dim: 'rgba(30,8,6,0.55)', accent: '#F0A08A',
+    dim: 'rgba(30,8,6,0.55)', accent: '#E72323',
     badgeBg: '#230A08', badgeFg: '#F4E6DC',
     panel: '#1A0B09', panelFg: '#E8D8CE', panelDim: '#95837B',
     paper: '#F1ECE4', paperInk: '#191210', paperDim: '#948A83', warm: '#BE2323', navy: '#20140F',
@@ -574,6 +665,7 @@ function loadState() {
 let state = loadState();
 let saveTimer = null;
 function saveState() {
+  schedulePhone(); // 모든 편집(input/슬라이더/와이어/정렬/색상)이 saveState를 거치므로 여기서 폰 갱신
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
@@ -700,7 +792,7 @@ function renderFeature(card, i, total) {
     ? head + termHtml + body
     : head + body + termHtml;
   return `<div class="card feature lay-${layout}">
-    <div class="f-credit"><span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span><span>&nbsp;·&nbsp;</span>${pageSpan(card, i, total)}</div>
+    <div class="f-credit">${pageSpan(card, i, total)}</div>
     <div class="f-badge-row"><span class="f-tick">~</span>${ed('f-badge', 'kicker', markupToHtml(card.kicker || ''))}<span class="f-tick">~</span></div>
     ${mid}
     <div class="f-foot">${pageSpan(card, i, total)}<span data-bind="swipe_text" contenteditable="true">${esc(card.swipe_text || 'SWIPE →')}</span></div>
@@ -716,7 +808,7 @@ function renderList(card, i, total) {
     ? `<img class="l-art img-slot" data-img="illustration" data-wirekey="__art" src="${card.illustration}">`
     : `<div class="l-art empty img-slot" data-img="illustration">이미지 (더블클릭)</div>`;
   return `<div class="card list">
-    <div class="l-meta"><span data-bind="copyright" contenteditable="true">${esc(card.copyright || '©2026')}</span><span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span><span data-bind="tag" contenteditable="true">${esc(card.tag || '')}</span></div>
+    <div class="l-meta"><span data-bind="copyright" contenteditable="true">${esc(card.copyright || '©2026')}</span><span data-bind="tag" contenteditable="true">${esc(card.tag || '')}</span></div>
     <div class="l-num" style="background-image:url('${scallopDataURI(t.paperInk)}')" data-bind="number" data-wire="1" contenteditable="true">${esc(String(card.number != null ? card.number : i))}</div>
     ${ed('l-title', 'title', markupToHtml(card.title || ''), true)}
     ${ed('l-sub', 'subtitle', markupToHtml(card.subtitle || ''))}
@@ -743,7 +835,7 @@ function renderEditorial(card, i, total) {
     ${ed('e-headline', 'headline', markupToHtml(card.headline || ''), true)}
     ${ed('e-sub', 'subtitle', markupToHtml(card.subtitle || ''), true)}
     ${media}
-    <div class="e-foot"><span class="e-star2">✳</span><span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span><span class="e-page">${pageSpan(card, i, total)}</span></div>
+    <div class="e-foot"><span class="e-star2">✳</span><span class="e-page">${pageSpan(card, i, total)}</span></div>
   </div>`;
 }
 
@@ -752,10 +844,8 @@ function renderClean(card, i, total) {
     ? `<img class="cl-media img-slot" data-img="image" data-wirekey="__media" src="${card.image}">`
     : `<div class="cl-media empty img-slot" data-img="image">상단 이미지 업로드 (더블클릭)</div>`;
   return `<div class="card clean">
-    <div class="cl-chip"><span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span></div>
     ${media}
     <div class="cl-panel">
-      <div class="cl-num" data-bind="number" contenteditable="true">${esc(String(card.number != null ? card.number : i))}</div>
       ${ed('cl-headline', 'headline', markupToHtml(card.headline || ''), true)}
       ${ed('cl-body', 'body', markupToHtml(card.body || ''), true)}
     </div>
@@ -767,7 +857,7 @@ function renderCta(card, i, total) {
     <div class="c-label"><span class="c-dot"></span>${ed('', 'label', markupToHtml(card.label || ''))}</div>
     ${ed('c-title', 'title', markupToHtml(card.title || ''), true)}
     ${ed('c-body', 'body', markupToHtml(card.body || ''), true)}
-    <div class="c-foot"><span data-bind="follow_text" contenteditable="true">${esc(card.follow_text || 'Follow →')}</span>&nbsp;<span data-bind="__handle" contenteditable="true">${esc(state.handle_text)}</span></div>
+    <div class="c-foot"><span data-bind="follow_text" contenteditable="true">${esc(card.follow_text || 'Follow →')}</span></div>
   </div>`;
 }
 
@@ -837,12 +927,20 @@ function renderAll() {
       opts.push(`<option value="__cta"${isCtaCard(card) ? ' selected' : ''}>CTA 카드</option>`);
       sel = `<select class="styleSel" autocomplete="off">${opts.join('')}</select>`;
     }
+    // 순서 조정 ↑/↓ (표지는 맨 앞 고정 → 미부여). 콘텐츠 카드는 표지 위로 못 올라감.
+    let reorder = '';
+    if (!isCoverCard(card)) {
+      const upDis = (i === 0 || isCoverCard(state.cards[i - 1])) ? ' disabled' : '';
+      const dnDis = (i >= total - 1) ? ' disabled' : '';
+      reorder = `<span class="reorder"><button class="btn mvup"${upDis} title="위로 이동">↑</button><button class="btn mvdn"${dnDis} title="아래로 이동">↓</button></span>`;
+    }
     slot.innerHTML = `
       <div class="slot-tools ui">
         <span class="idx">${String(i + 1).padStart(2, '0')}</span>
         ${sel}
         <button class="btn dl">PNG 다운로드</button>
         ${isCoverCard(card) ? '' : '<button class="btn dup">복제</button><button class="btn del">삭제</button>'}
+        ${reorder}
       </div>
       <div class="card-scale">${inner}</div>`;
 
@@ -855,6 +953,7 @@ function renderAll() {
   wireEl = null;
   positionWire();
   saveState();
+  updatePhone();
 }
 
 function updateScaleBoxes() {
@@ -866,6 +965,50 @@ function updateScaleBoxes() {
   document.getElementById('cards').style.setProperty('--zoom', z);
   positionWire();
 }
+
+// ============ 인스타 폰 실시간 미리보기 ============
+// phoneIdx가 가리키는 카드를 클론해 폰 프레임 안에 축소 미러링. 편집(input/슬라이더/와이어)
+// 시 saveState → schedulePhone(rAF)로 즉시 갱신, 편집 중 카드로 자동 포커스.
+let phoneIdx = 0;
+let phoneRaf = null;
+function schedulePhone() {
+  if (phoneRaf) return;
+  phoneRaf = requestAnimationFrame(() => { phoneRaf = null; updatePhone(); });
+}
+function updatePhone() {
+  const media = document.querySelector('.ph-media');
+  if (!media) return;
+  const total = state.cards.length;
+  phoneIdx = Math.max(0, Math.min(phoneIdx, total - 1));
+  const src = document.querySelector(`.slot[data-idx="${phoneIdx}"] .card`);
+  if (src) {
+    const clone = src.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+    clone.querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
+    clone.querySelectorAll('.img-slot').forEach(x => x.classList.remove('img-slot')); // 편집 전용 hover 제거
+    // 빈 이미지 슬롯은 PNG 내보내기와 동일 규칙으로 정리
+    clone.querySelectorAll('.empty:not(.cl-media)').forEach(x => x.remove());
+    clone.querySelectorAll('.cl-media.empty').forEach(x => { x.textContent = ''; });
+    const w = media.clientWidth || 300;
+    clone.style.transform = `scale(${w / 1080})`;
+    clone.style.transformOrigin = '0 0';
+    media.innerHTML = '';
+    media.appendChild(clone);
+  } else {
+    media.innerHTML = '';
+  }
+  const name = state.handle_text || 'ai_tusol';
+  document.querySelectorAll('.ph-name, .ph-cap-name').forEach(e => e.textContent = name);
+  const cap = document.querySelector('.ph-cap-txt');
+  if (cap) cap.textContent = (state.title || '').replace(/\n/g, ' ');
+  const cnt = document.querySelector('.ph-count');
+  if (cnt) cnt.textContent = `${phoneIdx + 1} / ${total}`;
+  const prev = document.querySelector('.ph-prev'), next = document.querySelector('.ph-next');
+  if (prev) prev.disabled = phoneIdx <= 0;
+  if (next) next.disabled = phoneIdx >= total - 1;
+}
+document.querySelector('.ph-prev').addEventListener('click', () => { phoneIdx--; updatePhone(); });
+document.querySelector('.ph-next').addEventListener('click', () => { phoneIdx++; updatePhone(); });
 
 // _ov 항목 하나를 요소 인라인 스타일로 적용 (내보내기 클론에 그대로 복사됨)
 function applyOvTo(el, o) {
@@ -901,6 +1044,8 @@ document.getElementById('cards').addEventListener('focusin', e => {
   el.classList.add('sel');
   selEl = el;
   selCardIdx = parseInt(el.closest('.slot').dataset.idx);
+  phoneIdx = selCardIdx; // 편집 중 카드를 폰 미리보기로 자동 표시
+  updatePhone();
   showPanel(el);
   const w = el.closest('[data-wire], [data-wirekey]');
   if (w) selectWire(w);
@@ -1222,6 +1367,17 @@ document.getElementById('cards').addEventListener('click', async e => {
   } else if (e.target.classList.contains('del')) {
     state.cards.splice(idx, 1);
     renderAll();
+  } else if (e.target.classList.contains('mvup')) {
+    // 표지(0) 침범 금지: 위 카드가 표지면 이동 안 함
+    if (idx > 0 && !isCoverCard(state.cards[idx - 1])) {
+      [state.cards[idx - 1], state.cards[idx]] = [state.cards[idx], state.cards[idx - 1]];
+      renderAll();
+    }
+  } else if (e.target.classList.contains('mvdn')) {
+    if (idx < state.cards.length - 1) {
+      [state.cards[idx], state.cards[idx + 1]] = [state.cards[idx + 1], state.cards[idx]];
+      renderAll();
+    }
   }
 });
 document.getElementById('cards').addEventListener('change', e => {
