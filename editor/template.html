@@ -352,7 +352,7 @@ body {
 label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center; gap: 8px; }
 #workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr) 340px;
+  grid-template-columns: minmax(420px, 1fr) minmax(0, 1fr) 340px;
   min-height: calc(100vh - 64px);
 }
 #cards {
@@ -371,7 +371,7 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
   align-items: center;
   flex-direction: column;
   background: #17181C;
-  border-left: 1px solid #3D4048;
+  border-right: 1px solid #3D4048;
   position: sticky;
   top: 64px;
   align-self: start;
@@ -532,8 +532,6 @@ input[type=file] { display: none; }
 </div>
 
 <main id="workspace">
-  <div id="cards"></div>
-
   <section id="preview" aria-label="인스타그램 미리보기">
     <div class="grp" id="pPhone">
     <h2>미리보기 (인스타그램)</h2>
@@ -577,6 +575,8 @@ input[type=file] { display: none; }
     </div>
     </div>
   </section>
+
+  <div id="cards"></div>
 
   <aside id="panel" aria-label="텍스트 및 스타일 수정 패널">
     <div class="grp" id="pText" style="display:none">

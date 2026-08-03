@@ -4,7 +4,7 @@
 
 **Goal:** Move the Instagram preview out of the right settings panel into a dedicated middle column while preserving card editing, text controls, live synchronization, and PNG export.
 
-**Architecture:** Keep `state.cards` as the single source of truth. Restructure the editor shell into `#workspace` with `#cards`, `#preview`, and `#panel` siblings; move only the existing `#pPhone` markup into `#preview`. Use CSS Grid for desktop and a single-column media query for narrow screens. Reuse `updatePhone()`, `showPanel()`, and existing event handlers rather than introducing a second preview state.
+**Architecture:** Keep `state.cards` as the single source of truth. Restructure the editor shell into `#workspace` with `#preview`, `#cards`, and `#panel` siblings; move only the existing `#pPhone` markup into `#preview`. Use CSS Grid for desktop and a single-column media query for narrow screens. Reuse `updatePhone()`, `showPanel()`, and existing event handlers rather than introducing a second preview state.
 
 **Tech Stack:** Self-contained HTML/CSS/JavaScript template, Python `build_editor.py`, static verification with Python `unittest` and browser smoke checks.
 
@@ -13,8 +13,8 @@
 - Keep the editor self-contained: no server, external runtime, or new dependency.
 - Preserve the existing `state.cards` / card `_ov` JSON shape and localStorage key.
 - Preserve existing direct card editing, right-panel text controls, image replacement, card ordering, duplication/deletion, and PNG export.
-- Desktop order must be `#cards → #preview → #panel`.
-- Narrow screens must stack `#cards → #preview → #panel` without horizontal overflow.
+- Desktop order must be `#preview → #cards → #panel`.
+- Narrow screens must stack `#preview → #cards → #panel` without horizontal overflow.
 - The Instagram preview remains read-only and is updated by cloning the selected card.
 
 ---
@@ -46,7 +46,7 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         cls.html = TEMPLATE.read_text(encoding="utf-8")
 
     def test_workspace_contains_columns_in_requested_order(self):
-        self.assertLess(self.html.index('id="cards"'), self.html.index('id="preview"'))
+        self.assertLess(self.html.index('id="preview"'), self.html.index('id="cards"'))
         self.assertLess(self.html.index('id="preview"'), self.html.index('id="panel"'))
 
     def test_preview_is_not_nested_in_settings_panel(self):
@@ -85,7 +85,7 @@ git commit -m "test: define editor three-column layout contract"
 
 **Interfaces:**
 - Consumes: the failing layout contract from Task 1.
-- Produces: sibling DOM regions `#cards`, `#preview`, and `#panel` in the required order.
+- Produces: sibling DOM regions `#preview`, `#cards`, and `#panel` in the required order.
 
 - [ ] **Step 1: Add the workspace grid and preview column styles**
 
@@ -94,7 +94,7 @@ Add a wrapper around the three regions and use the existing panel width. The des
 ```css
 #workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr) 340px;
+  grid-template-columns: minmax(420px, 1fr) minmax(0, 1fr) 340px;
   min-height: calc(100vh - 64px);
 }
 #cards {
@@ -115,7 +115,7 @@ Add a wrapper around the three regions and use the existing panel width. The des
 }
 #preview .grp { width: 100%; }
 #preview .phone { position: sticky; top: 88px; }
-#preview { border-left: 1px solid #3D4048; }
+#preview { border-right: 1px solid #3D4048; }
 #panel {
   position: sticky;
   top: 64px;
@@ -264,9 +264,9 @@ python3 - <<'PY'
 from pathlib import Path
 p = Path('/tmp/cardnews-three-column-editor.html')
 s = p.read_text(encoding='utf-8')
-assert s.index('id="cards"') < s.index('id="preview"') < s.index('id="panel"')
+assert s.index('id="preview"') < s.index('id="cards"') < s.index('id="panel"')
 assert 'id="pPhone"' in s
-assert 'grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr) 340px' in s
+assert 'grid-template-columns: minmax(420px, 1fr) minmax(0, 1fr) 340px' in s
 print('generated layout contract: PASS')
 PY
 ```

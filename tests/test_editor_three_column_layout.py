@@ -11,7 +11,7 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         cls.html = TEMPLATE.read_text(encoding="utf-8")
 
     def test_workspace_contains_columns_in_requested_order(self):
-        self.assertLess(self.html.index('id="cards"'), self.html.index('id="preview"'))
+        self.assertLess(self.html.index('id="preview"'), self.html.index('id="cards"'))
         self.assertLess(self.html.index('id="preview"'), self.html.index('id="panel"'))
 
     def test_preview_is_not_nested_in_settings_panel(self):
@@ -31,10 +31,10 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
 
     def test_editor_and_preview_columns_are_balanced(self):
         self.assertIn(
-            "grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr) 340px",
+            "grid-template-columns: minmax(420px, 1fr) minmax(0, 1fr) 340px",
             self.html,
         )
-        self.assertIn("border-left: 1px solid #3D4048", self.html)
+        self.assertIn("border-right: 1px solid #3D4048", self.html)
         self.assertIn("width: min(100%, 380px)", self.html)
 
     def test_preview_stays_fixed_while_cards_scroll(self):
