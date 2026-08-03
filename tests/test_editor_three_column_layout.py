@@ -92,6 +92,12 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
     def test_instagram_preview_uses_profile_photo(self):
         self.assertIn('data:image/jpeg;base64,__PROFILE_B64__', self.html)
 
+    def test_format_buttons_preserve_selection_for_toggle(self):
+        self.assertIn('let lastTextRange = null', self.html)
+        self.assertIn("document.addEventListener('selectionchange'", self.html)
+        self.assertIn("btn.addEventListener('mousedown', e => e.preventDefault())", self.html)
+        self.assertIn('return lastTextRange.cloneRange()', self.html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1252,12 +1252,26 @@ document.querySelectorAll('#pText .btn.al').forEach(b => {
     positionWire();
   });
 });
-document.getElementById('fColor').addEventListener('input', e => {
+// 패널 버튼을 누르는 순간 브라우저가 contenteditable 선택을 접어버리므로
+// 마지막 유효한 텍스트 범위를 보관해 서식 버튼에서도 같은 범위를 사용한다.
+let lastTextRange = null;
+document.addEventListener('selectionchange', () => {
   if (!selEl) return;
   const sel = window.getSelection();
-  if (sel.rangeCount && !sel.isCollapsed && selEl.contains(sel.anchorNode) && selEl.contains(sel.focusNode)) {
-    const range = selectionRange();
-    const existing = range && matchingAncestor(range.startContainer, 'tx-color');
+  if (!sel.rangeCount || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0);
+  if (selEl.contains(range.startContainer) && selEl.contains(range.endContainer)) {
+    lastTextRange = range.cloneRange();
+  }
+});
+document.querySelectorAll('#mkAccent, #mkBold, #fColorReset').forEach(btn => {
+  btn.addEventListener('mousedown', e => e.preventDefault());
+});
+document.getElementById('fColor').addEventListener('input', e => {
+  if (!selEl) return;
+  const range = selectionRange();
+  if (range) {
+    const existing = matchingAncestor(range.startContainer, 'tx-color');
     if (existing && existing === matchingAncestor(range.endContainer, 'tx-color')) {
       existing.style.setProperty('--tx-color', e.target.value);
       selEl.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1272,8 +1286,7 @@ document.getElementById('fColor').addEventListener('input', e => {
 });
 document.getElementById('fColorReset').addEventListener('click', () => {
   if (!selEl) return;
-  const sel = window.getSelection();
-  if (sel.rangeCount && !sel.isCollapsed && selEl.contains(sel.anchorNode) && selEl.contains(sel.focusNode)) {
+  if (selectionRange()) {
     unwrapSelection('tx-color');
   } else {
     selEl.style.color = '';
@@ -1291,10 +1304,18 @@ document.getElementById('fReset').addEventListener('click', () => {
 // 선택영역 강조/볼드/색상 — 같은 선택을 다시 누르면 해당 인라인 스타일을 해제
 function selectionRange() {
   const sel = window.getSelection();
-  if (!sel.rangeCount || sel.isCollapsed || !selEl) return null;
-  const range = sel.getRangeAt(0);
-  if (!selEl.contains(range.startContainer) || !selEl.contains(range.endContainer)) return null;
-  return range;
+  if (!selEl) return null;
+  if (sel.rangeCount && !sel.isCollapsed) {
+    const range = sel.getRangeAt(0);
+    if (selEl.contains(range.startContainer) && selEl.contains(range.endContainer)) {
+      lastTextRange = range.cloneRange();
+      return range;
+    }
+  }
+  if (lastTextRange && selEl.contains(lastTextRange.startContainer) && selEl.contains(lastTextRange.endContainer)) {
+    return lastTextRange.cloneRange();
+  }
+  return null;
 }
 function matchingAncestor(node, cls) {
   let cur = node.nodeType === 1 ? node : node.parentElement;
