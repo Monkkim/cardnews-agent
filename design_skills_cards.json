@@ -56,9 +56,9 @@
     },
     {
       "style": "cta_dark",
-      "label": "SAVE THE POST",
-      "title": "저장해두고\n{accent}하나씩 써보세요{/accent}",
-      "body": "필요할 때 바로 꺼내 쓸 수 있도록\n지금 프로젝트에 맞는 스킬부터 골라보세요",
+      "label": "저를 팔로우하세요",
+      "title": "댓글에 뭐라뭐라 남겨주세요",
+      "body": "",
       "cta_image": "assets/cta-profile-screen.jpg",
       "type": "cta"
     }
