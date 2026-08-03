@@ -1,0 +1,37 @@
+from pathlib import Path
+import unittest
+
+
+TEMPLATE = Path(__file__).parents[1] / "editor" / "template.html"
+
+
+class EditorThreeColumnLayoutTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = TEMPLATE.read_text(encoding="utf-8")
+
+    def test_workspace_contains_columns_in_requested_order(self):
+        self.assertLess(self.html.index('id="cards"'), self.html.index('id="preview"'))
+        self.assertLess(self.html.index('id="preview"'), self.html.index('id="panel"'))
+
+    def test_preview_is_not_nested_in_settings_panel(self):
+        preview = self.html.index('id="preview"')
+        panel = self.html.index('id="panel"')
+        self.assertLess(preview, panel)
+        self.assertNotIn('id="pPhone"', self.html[panel:])
+
+    def test_responsive_layout_rule_exists(self):
+        self.assertIn("#workspace", self.html)
+        self.assertIn("@media", self.html)
+        self.assertIn("grid-template-columns: 1fr", self.html)
+
+    def test_preview_update_contract_is_preserved(self):
+        for selector in (".ph-media", ".ph-name", ".ph-cap-name", ".ph-cap-txt"):
+            self.assertIn(selector, self.html)
+        self.assertIn("phoneIdx = selCardIdx", self.html)
+        self.assertIn("function updatePhone()", self.html)
+        self.assertIn("function schedulePhone()", self.html)
+
+
+if __name__ == "__main__":
+    unittest.main()
