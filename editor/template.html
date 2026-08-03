@@ -393,7 +393,7 @@ input[type=file] { display: none; }
   <h1>카드뉴스 편집기</h1>
   <span style="font-size:12px;color:#9CA0A8">스타일</span>
   <button class="btn fam" data-fam="terminal" title="테라코타 배경 + 터미널 위젯">1 터미널</button>
-  <button class="btn fam" data-fam="clean" title="상단 이미지 + 블랙 패널">2 클린</button>
+  <button class="btn fam" data-fam="clean" title="정보성 상단 이미지 + 블랙 패널">2 정보성</button>
   <label class="zoom">줌 <input type="range" id="zoom" min="0.2" max="0.7" step="0.05" value="0.4"></label>
   <span style="flex:1"></span>
   <button class="btn" id="addCard">+ 카드 추가</button>
@@ -540,7 +540,7 @@ document.getElementById('font-css').textContent = fontCss;
 const FAMILIES = {
   terminal: { name: '터미널', def: 'standard',
     layouts: { standard: '기본', 'terminal-top': '터미널 위', 'text-only': '텍스트만', 'terminal-hero': '터미널 크게' } },
-  clean: { name: '클린', def: 'clean',
+  clean: { name: '정보성', def: 'clean',
     layouts: { clean: '기본' } }
 };
 

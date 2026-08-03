@@ -76,7 +76,7 @@ python build_editor.py --input sample_feature.json
 | 패밀리 | 배경 | 레이아웃 |
 |---|---|---|
 | `terminal` (스타일 1) | 테라코타+배지+터미널 위젯 | `standard` / `terminal-top` / `text-only` / `terminal-hero` |
-| `clean` (스타일 2) | 상단 이미지+블랙 패널 | `clean` (2톤 헤드라인 + 흰색(#FFFFFF) 본문, 이미지 없으면 그라데이션 폴백) |
+| `정보성` (스타일 2, 내부 코드 `clean`) | 상단 이미지+블랙 패널 | `clean` (2톤 헤드라인 + 흰색(#FFFFFF) 본문, 이미지 없으면 그라데이션 폴백) |
 
 - CTA(`style: "cta_dark"`)는 패밀리 공용 마무리 카드다. 제거된 미니멀/레거시 리스트 레이아웃은 터미널 기본 레이아웃으로 자동 이관(migrate)한다.
 - **표지도 HTML로 렌더·편집 가능**하다. mono 커버 룩(사진+하단 그라데이션+줄별 레드 하이라이트)을 CSS로 재현한다. 줄별 하이라이트는 `box-decoration-break: clone`으로 편집·줄바꿈에도 유지되며, 색은 카드 `accent_color`(기본 `#BE2323`)를 사용한다.

@@ -70,6 +70,11 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertNotIn("function renderList", self.html)
         self.assertNotIn("function renderEditorial", self.html)
 
+    def test_clean_family_is_labeled_information(self):
+        self.assertIn('data-fam="clean"', self.html)
+        self.assertIn('>2 정보성</button>', self.html)
+        self.assertIn("clean: { name: '정보성'", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()
