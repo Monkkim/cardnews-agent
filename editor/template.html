@@ -372,9 +372,14 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
   flex-direction: column;
   background: #17181C;
   border-left: 1px solid #3D4048;
+  position: sticky;
+  top: 64px;
+  align-self: start;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
 }
 #preview .grp { width: 100%; }
-#preview .phone { position: sticky; top: 88px; }
+#preview .phone { position: static; }
 .slot { position: relative; }
 .slot-tools {
   display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
@@ -477,8 +482,12 @@ input[type=file] { display: none; }
 @media (max-width: 1100px) {
   #workspace { display: grid; grid-template-columns: 1fr; }
   #cards { padding: 108px 20px 60px; }
-  #preview { padding: 24px 20px 40px; }
-  #preview .phone { position: static; }
+  #preview {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 24px 20px 40px;
+  }
   #panel {
     position: static;
     height: auto;
@@ -996,6 +1005,7 @@ function renderAll() {
   positionWire();
   saveState();
   updatePhone();
+  scheduleScrollSync();
 }
 
 function updateScaleBoxes() {
@@ -1049,6 +1059,40 @@ function updatePhone() {
   if (prev) prev.disabled = phoneIdx <= 0;
   if (next) next.disabled = phoneIdx >= total - 1;
 }
+
+// 왼쪽 카드 목록의 현재 위치를 인스타 미리보기와 동기화한다.
+// 미리보기 열은 고정되어 있고, 페이지 스크롤은 왼쪽 카드 목록만 움직인다.
+let scrollSyncRaf = null;
+function syncPhoneToScroll() {
+  scrollSyncRaf = null;
+  const slots = [...document.querySelectorAll('#cards .slot')];
+  if (!slots.length) return;
+  const viewportTop = 64;
+  const viewportBottom = window.innerHeight;
+  const viewportCenter = (viewportTop + viewportBottom) / 2;
+  let bestIdx = 0;
+  let bestScore = Infinity;
+  slots.forEach(slot => {
+    const rect = slot.getBoundingClientRect();
+    const visible = Math.min(rect.bottom, viewportBottom) - Math.max(rect.top, viewportTop);
+    const distance = Math.abs((rect.top + rect.bottom) / 2 - viewportCenter);
+    const score = visible > 0 ? distance : distance + 100000;
+    if (score < bestScore) {
+      bestScore = score;
+      bestIdx = parseInt(slot.dataset.idx, 10);
+    }
+  });
+  if (bestIdx !== phoneIdx) {
+    phoneIdx = bestIdx;
+    updatePhone();
+  }
+}
+function scheduleScrollSync() {
+  if (scrollSyncRaf) return;
+  scrollSyncRaf = requestAnimationFrame(syncPhoneToScroll);
+}
+window.addEventListener('scroll', scheduleScrollSync, { passive: true });
+window.addEventListener('resize', scheduleScrollSync);
 document.querySelector('.ph-prev').addEventListener('click', () => { phoneIdx--; updatePhone(); });
 document.querySelector('.ph-next').addEventListener('click', () => { phoneIdx++; updatePhone(); });
 

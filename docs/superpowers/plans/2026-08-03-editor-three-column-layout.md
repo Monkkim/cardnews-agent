@@ -212,6 +212,19 @@ Expected: PASS for the existing selectors and functions.
 
 Keep global selectors (`document.querySelector('.ph-prev')`, `.ph-next`, `.ph-media`, `.ph-name`, `.ph-cap-*`) unchanged because those elements remain unique in `#preview`. If `renderAll()` currently assumes `#panel` contains the phone, remove only that assumption; do not create a second state object or duplicate event handlers. Confirm `phoneIdx = selCardIdx` remains in the card `focusin` path.
 
+Add scroll-to-preview synchronization with a single animation-frame scheduler:
+
+```js
+function syncPhoneToScroll() {
+  const slots = [...document.querySelectorAll('#cards .slot')];
+  // Choose the visible card whose center is nearest the viewport center.
+  // Update phoneIdx only when the winning card changes, then call updatePhone().
+}
+window.addEventListener('scroll', scheduleScrollSync, { passive: true });
+```
+
+Keep `#preview` sticky as a whole column (`height: calc(100vh - 64px)`) and reset it to normal flow in the narrow-screen media query.
+
 - [ ] **Step 4: Run the synchronization tests**
 
 Run: `python3 -m unittest tests/test_editor_three_column_layout.py -v`

@@ -37,6 +37,12 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn("border-left: 1px solid #3D4048", self.html)
         self.assertIn("width: min(100%, 380px)", self.html)
 
+    def test_preview_stays_fixed_while_cards_scroll(self):
+        self.assertIn("position: sticky;", self.html)
+        self.assertIn("height: calc(100vh - 64px)", self.html)
+        self.assertIn("function syncPhoneToScroll()", self.html)
+        self.assertIn("window.addEventListener('scroll', scheduleScrollSync", self.html)
+
     def test_preview_update_contract_is_preserved(self):
         for selector in (".ph-media", ".ph-name", ".ph-cap-name", ".ph-cap-txt"):
             self.assertIn(selector, self.html)
