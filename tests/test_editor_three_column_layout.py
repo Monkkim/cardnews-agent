@@ -75,6 +75,20 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn('>2 정보성</button>', self.html)
         self.assertIn("clean: { name: '정보성'", self.html)
 
+    def test_partial_text_color_markup_and_toggle_hooks_exist(self):
+        self.assertIn('class="tx-color"', self.html)
+        self.assertIn('{color:' , self.html)
+        self.assertIn("function unwrapSelection", self.html)
+        self.assertIn("wrapSelection('tx-color'", self.html)
+        self.assertIn("matchingAncestor", self.html)
+
+    def test_center_guides_and_image_scale_are_supported(self):
+        self.assertIn('id="guides"', self.html)
+        self.assertIn('function positionGuides()', self.html)
+        self.assertIn('guidesActive = true', self.html)
+        self.assertIn('o.zm = +(startZm * ratio)', self.html)
+        self.assertIn('scale(${o.zm})', self.html)
+
 
 if __name__ == "__main__":
     unittest.main()
