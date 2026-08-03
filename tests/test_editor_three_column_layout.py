@@ -105,6 +105,11 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn('background: #000', self.html)
         self.assertIn('__CTA_BG_B64__', self.html)
 
+    def test_cta_overlay_uses_pretendard(self):
+        cta_start = self.html.index('.cta .c-label')
+        cta_end = self.html.index('.cta .c-dot', cta_start)
+        self.assertIn("font-family: 'Pretendard'", self.html[cta_start:cta_end])
+
 
 if __name__ == "__main__":
     unittest.main()
