@@ -944,18 +944,20 @@ def render_cta(img, card, fonts):
 
         try:
             src = Image.open(cta_image).convert("RGB")
-            fw, fh = 620, 530
-            fx, fy = (W - fw) // 2, 640
-            draw.rounded_rectangle((fx, fy, fx + fw, fy + fh), radius=38, fill=(255, 255, 255))
-            inner_w, inner_h = fw - 28, fh - 28
-            ratio = max(inner_w / src.width, inner_h / src.height)
+            fw, fh = 560, 620
+            fx, fy = (W - fw) // 2, 590
+            draw.rounded_rectangle((fx, fy, fx + fw, fy + fh), radius=58, fill=(9, 10, 13), outline=(45, 48, 54), width=2)
+            inner_w, inner_h = fw - 28, fh - 34
+            screen = Image.new("RGB", (inner_w, inner_h), (255, 255, 255))
+            ratio = min(inner_w / src.width, inner_h / src.height)
             resized = src.resize((int(src.width * ratio), int(src.height * ratio)), Image.LANCZOS)
-            left = (resized.width - inner_w) // 2
-            top = (resized.height - inner_h) // 2
-            crop = resized.crop((left, top, left + inner_w, top + inner_h))
+            sx = (inner_w - resized.width) // 2
+            sy = (inner_h - resized.height) // 2
+            screen.paste(resized, (sx, sy))
             mask = Image.new("L", (inner_w, inner_h), 0)
-            ImageDraw.Draw(mask).rounded_rectangle((0, 0, inner_w, inner_h), radius=26, fill=255)
-            img.paste(crop, (fx + 14, fy + 14), mask)
+            ImageDraw.Draw(mask).rounded_rectangle((0, 0, inner_w, inner_h), radius=43, fill=255)
+            img.paste(screen, (fx + 14, fy + 18), mask)
+            draw.rounded_rectangle((fx + fw // 2 - 66, fy + 13, fx + fw // 2 + 66, fy + 41), radius=18, fill=(5, 5, 6))
         except Exception as exc:
             print(f"    CTA 이미지 로드 실패 ({cta_image}): {exc}")
         follow = card.get("follow_text", "Follow →")

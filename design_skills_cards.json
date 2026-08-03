@@ -59,7 +59,7 @@
       "label": "SAVE THE POST",
       "title": "저장해두고\n{accent}하나씩 써보세요{/accent}",
       "body": "필요할 때 바로 꺼내 쓸 수 있도록\n지금 프로젝트에 맞는 스킬부터 골라보세요",
-      "cta_image": "assets/cta-instagram-phone.png",
+      "cta_image": "assets/cta-profile-screen.jpg",
       "type": "cta"
     }
   ]
