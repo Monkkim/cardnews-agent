@@ -430,6 +430,8 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
 #panel .row input[type=color] { width: 34px; height: 28px; border: none; background: none; padding: 0; cursor: pointer; }
 #panel .hint { font-size: 12px; color: #6C7078; line-height: 1.6; }
 #panel .btn { margin: 2px 4px 2px 0; }
+#pTheme .theme-row { display: flex; align-items: center; gap: 10px; }
+#pTheme .theme-colors { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; }
 input[type=file] { display: none; }
 /* ---- 인스타 폰 실시간 미리보기 ---- */
 #pPhone { margin-bottom: 24px; }
@@ -514,13 +516,6 @@ input[type=file] { display: none; }
   <button class="btn fam" data-fam="terminal" title="테라코타 배경 + 터미널 위젯">1 터미널</button>
   <button class="btn fam" data-fam="minimal" title="크림 배경 미니멀">2 미니멀</button>
   <button class="btn fam" data-fam="clean" title="상단 이미지 + 블랙 패널">3 클린</button>
-  <span style="font-size:12px;color:#9CA0A8;margin-left:8px">테마</span>
-  <button class="theme-chip" data-theme="claude" style="background:#A65A33" title="클로드 오렌지"></button>
-  <button class="theme-chip" data-theme="bw" style="background:linear-gradient(135deg,#111 50%,#eee 50%)" title="블랙&화이트"></button>
-  <button class="theme-chip" data-theme="red" style="background:#BE2323" title="레드"></button>
-  <span class="color-set">배경 <input type="color" id="cBg"></span>
-  <span class="color-set">액센트 <input type="color" id="cAccent"></span>
-  <span class="color-set">강조 <input type="color" id="cEm"></span>
   <label class="zoom">줌 <input type="range" id="zoom" min="0.2" max="0.7" step="0.05" value="0.4"></label>
   <span style="flex:1"></span>
   <button class="btn" id="addCard">+ 카드 추가</button>
@@ -587,6 +582,19 @@ input[type=file] { display: none; }
   <div id="cards"></div>
 
   <aside id="panel" aria-label="텍스트 및 스타일 수정 패널">
+    <div class="grp" id="pTheme">
+      <h2>테마</h2>
+      <div class="theme-row">
+        <button class="theme-chip" data-theme="claude" style="background:#A65A33" title="클로드 오렌지"></button>
+        <button class="theme-chip" data-theme="bw" style="background:linear-gradient(135deg,#111 50%,#eee 50%)" title="블랙&화이트"></button>
+        <button class="theme-chip" data-theme="red" style="background:#BE2323" title="레드"></button>
+      </div>
+      <div class="theme-colors">
+        <span class="color-set">배경 <input type="color" id="cBg"></span>
+        <span class="color-set">액센트 <input type="color" id="cAccent"></span>
+        <span class="color-set">강조 <input type="color" id="cEm"></span>
+      </div>
+    </div>
     <div class="grp" id="pText" style="display:none">
     <h2>선택한 텍스트</h2>
     <div class="row"><label>크기</label><input type="range" id="fSize" min="14" max="220" step="1"><span class="val" id="fSizeV"></span></div>

@@ -54,6 +54,16 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn("function updatePhone()", self.html)
         self.assertIn("function schedulePhone()", self.html)
 
+    def test_theme_controls_live_in_right_panel(self):
+        toolbar_end = self.html.index('</div>', self.html.index('<div id="toolbar">'))
+        panel_start = self.html.index('<aside id="panel"')
+        panel_end = self.html.index('</aside>', panel_start)
+        self.assertNotIn('class="theme-chip"', self.html[:toolbar_end])
+        self.assertIn('id="pTheme"', self.html[panel_start:panel_end])
+        self.assertIn('class="theme-chip"', self.html[panel_start:panel_end])
+        for color_id in ('id="cBg"', 'id="cAccent"', 'id="cEm"'):
+            self.assertIn(color_id, self.html[panel_start:panel_end])
+
 
 if __name__ == "__main__":
     unittest.main()
