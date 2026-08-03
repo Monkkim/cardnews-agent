@@ -89,6 +89,9 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn('o.zm = +(startZm * ratio)', self.html)
         self.assertIn('scale(${o.zm})', self.html)
 
+    def test_instagram_preview_uses_profile_photo(self):
+        self.assertIn('data:image/jpeg;base64,__PROFILE_B64__', self.html)
+
 
 if __name__ == "__main__":
     unittest.main()

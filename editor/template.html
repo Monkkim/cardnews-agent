@@ -334,11 +334,11 @@ input[type=file] { display: none; }
 .ph-header { display: flex; align-items: center; gap: 8px; padding: 7px 12px; }
 .ph-ava {
   width: 30px; height: 30px; border-radius: 50%; flex: none; position: relative;
-  background: linear-gradient(135deg, #F58529, #DD2A7B 55%, #8134AF);
+  background: #3b0505 url("data:image/jpeg;base64,__PROFILE_B64__") center / cover no-repeat;
+  border: 2px solid #DD2A7B;
 }
 .ph-ava::after {
-  content: ''; position: absolute; inset: 2px; border-radius: 50%;
-  background: #2b2b2b; border: 2px solid #000;
+  content: none;
 }
 .ph-user { flex: 1; line-height: 1.25; min-width: 0; }
 .ph-name { font-size: 12.5px; font-weight: 700; }

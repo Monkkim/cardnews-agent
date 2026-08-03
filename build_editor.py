@@ -84,6 +84,9 @@ def main():
     print("폰트 임베드 중 (PretendardVariable.ttf)...")
     with open(cg.FONT_PATH, "rb") as f:
         font_b64 = base64.b64encode(f.read()).decode("ascii")
+    profile_path = os.path.join(SCRIPT_DIR, "assets", "profile.jpg")
+    with open(profile_path, "rb") as f:
+        profile_b64 = base64.b64encode(f.read()).decode("ascii")
 
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
         html = f.read()
@@ -91,6 +94,7 @@ def main():
     cards_js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = html.replace("__CARDS_JSON__", cards_js)
     html = html.replace("__FONT_B64__", font_b64)
+    html = html.replace("__PROFILE_B64__", profile_b64)
     html = html.replace("__DOC_TITLE__", data.get("title", "카드뉴스"))
 
     with open(out_path, "w", encoding="utf-8") as f:
