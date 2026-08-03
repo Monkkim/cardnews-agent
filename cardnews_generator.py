@@ -944,8 +944,8 @@ def render_cta(img, card, fonts):
 
         try:
             src = Image.open(cta_image).convert("RGB")
-            fw, fh = 560, 620
-            fx, fy = (W - fw) // 2, 590
+            fw, fh = 700, 780
+            fx, fy = (W - fw) // 2, 420
             draw.rounded_rectangle((fx, fy, fx + fw, fy + fh), radius=58, fill=(9, 10, 13), outline=(45, 48, 54), width=2)
             inner_w, inner_h = fw - 28, fh - 34
             screen = Image.new("RGB", (inner_w, inner_h), (255, 255, 255))
