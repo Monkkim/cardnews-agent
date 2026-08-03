@@ -16,7 +16,12 @@ Codex가 이 저장소에서 작업할 때 참고할 가이드.
 
 ```
 Cardnews Agent/
-├── cardnews_generator.py            ← Pillow 기반 PNG 생성기 (유일한 엔트리)
+├── cardnews_generator.py            ← Pillow 기반 PNG 생성기
+├── build_editor.py                  ← 웹 편집기 빌더 (JSON → editor.html)
+├── editor/template.html             ← 편집기 템플릿 (스타일 패밀리 3종 + 편집형 커버 + 와이어프레임)
+├── sample_feature.json              ← terminal 패밀리 샘플 (standard/terminal-top/text-only)
+├── sample_minimal.json              ← minimal 패밀리 샘플 (editorial/list)
+├── sample_clean.json                ← clean 패밀리 샘플 (상단 이미지+블랙 패널)
 ├── sample_mono.json                 ← mono 스타일 5장 샘플 데이터
 ├── sample_cards.json                ← glow 스타일 샘플
 ├── HANDOFF.md                       ← 세션 핸드오프 문서 (다음 작업 참고용)
@@ -43,6 +48,10 @@ python cardnews_generator.py --input <JSON파일>
 
 # 출력 폴더 지정
 python cardnews_generator.py --input sample_mono.json --output-dir output/mono
+
+# 웹 편집기 빌드 (스타일 패밀리 3종: terminal / minimal / clean)
+python build_editor.py --input sample_feature.json
+# → output/YYYY-MM-DD-Editor/editor.html 생성 → 브라우저로 열어 편집/PNG 다운로드
 ```
 
 기본 출력: `output/YYYY-MM-DD-Cardnews/01.png, 02.png, ...`
@@ -58,6 +67,41 @@ python cardnews_generator.py --input sample_mono.json --output-dir output/mono
 - 같은 작업의 중간 출력 폴더가 여러 개 생기면, 사용자가 별도로 보존 요청하지 않는 한 **최신 결과만 남기고 정리**한다.
 - 로컬에서 `python`이 없으면 `python3 cardnews_generator.py --input ...`로 실행한다.
 - 렌더 후 대표 카드 PNG를 직접 열어 텍스트 넘침, 폰트 깨짐, 커버 크롭, 문단 간격을 확인한다.
+
+## 웹 편집기 (build_editor.py + editor/template.html)
+
+카드뉴스 전체(표지 포함)를 브라우저에서 직접 편집하는 도구다.
+
+**스타일 패밀리 체계** — 문서 레벨 `style_family` + 카드별 `layout`. 상단 툴바 [스타일] 버튼으로 전체 전환(텍스트 보존, 렌더만 교체), 카드별 셀렉트로 레이아웃 변경:
+
+| 패밀리 | 배경 | 레이아웃 |
+|---|---|---|
+| `terminal` (스타일 1) | 테라코타+배지+터미널 위젯 | `standard` / `terminal-top` / `text-only` / `terminal-hero` |
+| `minimal` (스타일 2) | 크림 미니멀 | `editorial`(2톤 세리프풍 헤드라인+목업 슬롯) / `list`(꽃뱃지+불릿카드) |
+| `clean` (스타일 3, 짐코딩풍) | 상단 이미지+블랙 패널 | `clean` (2톤 헤드라인 + 흰색(#FFFFFF) 본문, 이미지 없으면 그라데이션 폴백) |
+
+- CTA(`style: "cta_dark"`)는 패밀리 공용 마무리 카드다. 레거시 `style:"feature"/"list"`는 자동 이관(migrate)한다.
+- **표지도 HTML로 렌더·편집 가능**하다. mono 커버 룩(사진+하단 그라데이션+줄별 레드 하이라이트)을 CSS로 재현한다. 줄별 하이라이트는 `box-decoration-break: clone`으로 편집·줄바꿈에도 유지되며, 색은 카드 `accent_color`(기본 `#BE2323`)를 사용한다.
+- **와이어프레임 편집(Canva식)**: 블록 클릭 → 파란 박스+핸들. ✥=이동, 모서리=글자까지 스케일(텍스트는 `fontSize`, 터미널 등 컨테이너는 `zoom`), 좌우 엣지=폭만 변경한다. `_ov[key]`에 `x/y/w/fs/zm`을 저장해 PNG·JSON에도 반영한다.
+- **이미지 팬(Canva식)**: cover로 잘린 이미지(clean 상단 미디어, mono 커버 배경)를 직접 드래그하면 `object-position`이 바뀐다. `_ov["__img:<필드>"]`에 `px/py`(%)를 저장한다. contain 이미지는 팬이 비활성이다.
+- **clean 본문 간격**: 2페이지 이후 clean 카드의 상단 이미지와 메인 카피 사이 간격은 `30px`로 고정한다 (`.clean .cl-panel`의 `padding-top`).
+- 카드 안 모든 텍스트를 편집할 수 있다. 고정 텍스트도 `swipe_text` / `page_label` / `follow_text` 필드로 관리한다.
+- **텍스트 정렬**: 블록 선택 → 우측 패널 [좌|중|우]. `_ov[key].ta`에 저장되며 활성 버튼을 다시 누르면 기본 정렬로 돌아간다.
+- **카드 순서 조정**: 각 카드 우상단 `.reorder`(↑/↓)로 인접 카드를 교환한다. 표지는 맨 앞에 고정하고, 조작 UI는 PNG에 포함하지 않는다.
+- **핸들 마크(AI TUSOL) 비표시**: 카드 렌더에서는 `__handle`을 제거한다. `state.handle_text`는 인스타 미리보기 계정명에만 쓴다.
+- **인스타 실시간 미리보기**: 데스크톱에서는 `인스타 미리보기 | 카드 편집 캔버스 | 텍스트·스타일 패널` 순서의 3열 UI로 표시한다. 미리보기는 `position: fixed`로 뷰포트에 고정하고 상단 여백은 `12px`로 유지해 잘림을 방지한다. 왼쪽 카드 목록 스크롤 위치를 기준으로 현재 카드가 자동 표시되며, 미리보기 UI는 PNG·JSON과 무관하다.
+- 마크업은 `{accent}...{/accent}`(2톤 강조), `{b}...{/b}`(볼드)를 지원한다.
+- 테마 프리셋은 `theme.preset`의 `"claude"` / `"bw"` / `"red"`다. 세 프리셋 모두 기본 액센트는 `#E72323`이며 카드별 피커로 덮어쓸 수 있다.
+- 이미지 교체는 **더블클릭**한다. 글자 크기/굵기/자간/행간/색상 조정, 카드 복제·삭제·추가, 카드별 PNG 다운로드, JSON 내보내기, localStorage 자동 저장을 지원한다.
+- `editor.html`은 폰트와 이미지를 base64로 포함한 self-contained 파일(~9MB)이며 `file://`에서도 동작한다.
+
+### 편집기 구현 주의사항
+
+- PNG 내보내기는 SVG `foreignObject` 방식이다. **blob URL로 SVG를 로드하면 Chrome이 캔버스를 taint시켜 `toBlob`이 실패**하므로 반드시 `data:image/svg+xml` URI를 사용한다.
+- SVG-as-image 안에서는 외부 리소스를 로드할 수 없다. 폰트와 이미지를 모두 data URI로 임베드해야 한다.
+- `<input type=color>`의 브라우저 폼 복원이 가짜 input 이벤트를 낼 수 있으므로 `e.isTrusted`를 확인한다.
+- `<select>`도 폼 복원발 가짜 change가 레이아웃과 필드를 오염시킬 수 있다. change 핸들러에 `e.isTrusted` 가드와 `autocomplete="off"`를 둔다.
+- PNG 내보내기 시 빈 이미지 슬롯은 제거하되, **clean 상단 미디어는 레이아웃 골격이므로 유지**하고 안내 문구만 비운다.
 
 ## Mono 독백 카드 작성 규칙
 
