@@ -54,6 +54,10 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn("function updatePhone()", self.html)
         self.assertIn("function schedulePhone()", self.html)
 
+    def test_empty_saved_state_falls_back_to_embedded_cards(self):
+        self.assertIn("Array.isArray(saved.cards) && saved.cards.length > 0", self.html)
+        self.assertIn("return defaultState();", self.html)
+
     def test_theme_controls_live_in_right_panel(self):
         toolbar_end = self.html.index('</div>', self.html.index('<div id="toolbar">'))
         panel_start = self.html.index('<aside id="panel"')

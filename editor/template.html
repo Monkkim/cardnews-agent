@@ -621,7 +621,12 @@ function defaultState() {
 function loadState() {
   try {
     const raw = localStorage.getItem(LS_KEY);
-    if (raw) return migrate(JSON.parse(raw));
+    if (raw) {
+      const saved = migrate(JSON.parse(raw));
+      // 이전 버전에서 카드가 비어 있는 상태가 저장되면 새 편집기도
+      // 빈 화면으로 복원된다. 유효한 카드가 있을 때만 저장 상태를 사용한다.
+      if (Array.isArray(saved.cards) && saved.cards.length > 0) return saved;
+    }
   } catch (e) {}
   return defaultState();
 }
