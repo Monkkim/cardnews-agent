@@ -592,7 +592,8 @@ const THEMES = {
 };
 
 // ============ 상태 ============
-const LS_KEY = 'cardnews-editor:' + (EMBED.title || 'untitled');
+// CTA 기본 디자인과 문구가 갱신된 편집기 저장 버전
+const LS_KEY = 'cardnews-editor:v2:' + (EMBED.title || 'untitled');
 
 function isCoverCard(c) { return c.type === 'cover'; }
 function isCtaCard(c) { return c.style === 'cta_dark'; }
