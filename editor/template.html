@@ -198,6 +198,9 @@
 }
 .cta .c-phone::before { content: ''; position: absolute; z-index: 2; top: 14px; left: 50%; transform: translateX(-50%); width: 132px; height: 28px; border-radius: 18px; background: #050506; }
 .cta .c-phone img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: #fff; display: block; border-radius: 43px; }
+.cta .c-phone-actions { position: absolute; z-index: 3; left: 30px; right: 30px; bottom: 26px; display: flex; gap: 10px; }
+.cta .c-phone-actions button { flex: 1; height: 42px; border-radius: 12px; border: 1px solid #D1D5DB; background: rgba(255,255,255,.96); color: #111; font: 700 18px/1 inherit; }
+.cta .c-phone-actions button:first-child { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
 .cta .c-phone.empty { color: #111; font-size: 28px; display: flex; align-items: center; justify-content: center; }
 .cta .c-foot {
   position: absolute; left: 0; right: 0; bottom: 28px;
@@ -756,9 +759,8 @@ function renderClean(card, i, total) {
 }
 
 function renderCta(card, i, total) {
-  const phone = card.cta_image
-    ? `<div class="c-phone"><img class="cta-img img-slot" data-img="cta_image" data-wirekey="__cta-image" src="${card.cta_image}"></div>`
-    : `<div class="c-phone empty img-slot" data-img="cta_image">인스타 이미지 업로드 (더블클릭)</div>`;
+  const ctaSrc = card.cta_image || 'data:image/jpeg;base64,__CTA_PROFILE_B64__';
+  const phone = `<div class="c-phone"><img class="cta-img img-slot" data-img="cta_image" data-wirekey="__cta-image" src="${ctaSrc}"><div class="c-phone-actions"><button type="button">팔로우</button><button type="button">메시지 보내기</button></div></div>`;
   return `<div class="card cta">
     <div class="c-label"><span class="c-dot"></span>${ed('', 'label', markupToHtml(card.label || ''))}</div>
     ${ed('c-title', 'title', markupToHtml(card.title || ''), true)}

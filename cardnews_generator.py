@@ -919,7 +919,7 @@ def render_cta(img, card, fonts):
     draw = ImageDraw.Draw(img)
 
     # 인스타그램 CTA 변형: 순검정 배경 + 흰색 디바이스 프레임
-    cta_image = card.get("cta_image")
+    cta_image = card.get("cta_image") or os.path.join(os.path.dirname(__file__), "assets", "cta-profile-screen.jpg")
     if cta_image:
         draw.rectangle([(0, 0), (W, H)], fill=(0, 0, 0))
         f_label = fonts.get("category", fonts["source"])
@@ -958,6 +958,16 @@ def render_cta(img, card, fonts):
             ImageDraw.Draw(mask).rounded_rectangle((0, 0, inner_w, inner_h), radius=43, fill=255)
             img.paste(screen, (fx + 14, fy + 18), mask)
             draw.rounded_rectangle((fx + fw // 2 - 66, fy + 13, fx + fw // 2 + 66, fy + 41), radius=18, fill=(5, 5, 6))
+            # 인스타그램 화면 하단의 CTA 버튼
+            by = fy + fh - 68
+            bw = (inner_w - 22) // 2
+            draw.rounded_rectangle((fx + 14, by, fx + 14 + bw, by + 42), radius=12, fill=COLORS["accent"])
+            draw.rounded_rectangle((fx + 24 + bw, by, fx + 24 + bw * 2, by + 42), radius=12, fill=(255, 255, 255), outline=(205, 205, 205), width=2)
+            fb = fonts.get("body", fonts["source"])
+            follow = "팔로우"
+            message = "메시지 보내기"
+            draw.text((fx + 14 + (bw - text_w(follow, fb)) // 2, by + 7), follow, font=fb, fill=(255, 255, 255))
+            draw.text((fx + 24 + bw + (bw - text_w(message, fb)) // 2, by + 7), message, font=fb, fill=(20, 20, 20))
         except Exception as exc:
             print(f"    CTA 이미지 로드 실패 ({cta_image}): {exc}")
         follow = card.get("follow_text", "Follow →")

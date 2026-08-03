@@ -87,6 +87,9 @@ def main():
     profile_path = os.path.join(SCRIPT_DIR, "assets", "profile.jpg")
     with open(profile_path, "rb") as f:
         profile_b64 = base64.b64encode(f.read()).decode("ascii")
+    cta_profile_path = os.path.join(SCRIPT_DIR, "assets", "cta-profile-screen.jpg")
+    with open(cta_profile_path, "rb") as f:
+        cta_profile_b64 = base64.b64encode(f.read()).decode("ascii")
 
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
         html = f.read()
@@ -95,6 +98,7 @@ def main():
     html = html.replace("__CARDS_JSON__", cards_js)
     html = html.replace("__FONT_B64__", font_b64)
     html = html.replace("__PROFILE_B64__", profile_b64)
+    html = html.replace("__CTA_PROFILE_B64__", cta_profile_b64)
     html = html.replace("__DOC_TITLE__", data.get("title", "카드뉴스"))
 
     with open(out_path, "w", encoding="utf-8") as f:

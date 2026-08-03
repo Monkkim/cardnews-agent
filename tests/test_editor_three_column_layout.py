@@ -104,6 +104,9 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn('class="c-phone"', self.html)
         self.assertIn('data-img="cta_image"', self.html)
         self.assertIn('background: #000', self.html)
+        self.assertIn('__CTA_PROFILE_B64__', self.html)
+        self.assertIn('팔로우</button>', self.html)
+        self.assertIn('메시지 보내기</button>', self.html)
 
 
 if __name__ == "__main__":
