@@ -1255,6 +1255,7 @@ document.querySelectorAll('#pText .btn.al').forEach(b => {
 // 패널 버튼을 누르는 순간 브라우저가 contenteditable 선택을 접어버리므로
 // 마지막 유효한 텍스트 범위를 보관해 서식 버튼에서도 같은 범위를 사용한다.
 let lastTextRange = null;
+let lastFormatNode = null;
 document.addEventListener('selectionchange', () => {
   if (!selEl) return;
   const sel = window.getSelection();
@@ -1333,6 +1334,12 @@ function unwrapNode(node) {
 function unwrapSelection(cls) {
   const range = selectionRange();
   if (!range) return;
+  if (lastFormatNode && lastFormatNode.isConnected && selEl.contains(lastFormatNode) && lastFormatNode.classList.contains(cls) && range.intersectsNode(lastFormatNode)) {
+    unwrapNode(lastFormatNode);
+    lastFormatNode = null;
+    selEl.dispatchEvent(new Event('input', { bubbles: true }));
+    return;
+  }
   const a = matchingAncestor(range.startContainer, cls);
   const b = matchingAncestor(range.endContainer, cls);
   // 같은 인라인 래퍼 안에서 다시 누르면 해당 래퍼를 해제한다.
@@ -1344,6 +1351,10 @@ function unwrapSelection(cls) {
 function wrapSelection(cls, value) {
   const range = selectionRange();
   if (!range) return;
+  if (lastFormatNode && lastFormatNode.isConnected && selEl.contains(lastFormatNode) && lastFormatNode.classList.contains(cls) && range.intersectsNode(lastFormatNode)) {
+    unwrapSelection(cls);
+    return;
+  }
   if (matchingAncestor(range.startContainer, cls) === matchingAncestor(range.endContainer, cls) && matchingAncestor(range.startContainer, cls)) {
     unwrapSelection(cls);
     return;
@@ -1356,6 +1367,7 @@ function wrapSelection(cls, value) {
     span.appendChild(frag);
     range.insertNode(span);
   }
+  lastFormatNode = span;
   selEl.dispatchEvent(new Event('input', { bubbles: true }));
 }
 document.getElementById('mkAccent').addEventListener('click', () => wrapSelection('ac'));

@@ -97,6 +97,8 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn("document.addEventListener('selectionchange'", self.html)
         self.assertIn("btn.addEventListener('mousedown', e => e.preventDefault())", self.html)
         self.assertIn('return lastTextRange.cloneRange()', self.html)
+        self.assertIn('let lastFormatNode = null', self.html)
+        self.assertIn('range.intersectsNode(lastFormatNode)', self.html)
 
 
 if __name__ == "__main__":
