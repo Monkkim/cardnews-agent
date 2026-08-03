@@ -16,9 +16,8 @@ Claude Code가 이 저장소에서 작업할 때 참고할 가이드.
 Cardnews Agent/
 ├── cardnews_generator.py            ← Pillow 기반 PNG 생성기
 ├── build_editor.py                  ← 웹 편집기 빌더 (JSON → editor.html)
-├── editor/template.html             ← 편집기 템플릿 (스타일 패밀리 3종 + 편집형 커버 + 와이어프레임)
+├── editor/template.html             ← 편집기 템플릿 (스타일 패밀리 2종 + 편집형 커버 + 와이어프레임)
 ├── sample_feature.json              ← terminal 패밀리 샘플 (standard/terminal-top/text-only)
-├── sample_minimal.json              ← minimal 패밀리 샘플 (editorial/list)
 ├── sample_clean.json                ← clean 패밀리 샘플 (상단 이미지+블랙 패널)
 ├── sample_mono.json                 ← mono 스타일 5장 샘플 데이터
 ├── sample_cards.json                ← glow 스타일 샘플
@@ -46,7 +45,7 @@ python cardnews_generator.py --input <JSON파일>
 # 출력 폴더 지정
 python cardnews_generator.py --input sample_mono.json --output-dir output/mono
 
-# 웹 편집기 빌드 (스타일 패밀리 3종: terminal / minimal / clean)
+# 웹 편집기 빌드 (스타일 패밀리 2종: terminal / clean)
 python build_editor.py --input sample_feature.json
 # → output/YYYY-MM-DD-Editor/editor.html 생성 → 브라우저로 열어 편집/PNG 다운로드
 ```
@@ -59,10 +58,9 @@ python build_editor.py --input sample_feature.json
 | 패밀리 | 배경 | 레이아웃 |
 |---|---|---|
 | `terminal` (스타일 1) | 테라코타+배지+터미널 위젯 | `standard` / `terminal-top` / `text-only` / `terminal-hero` |
-| `minimal` (스타일 2) | 크림 미니멀 | `editorial`(2톤 세리프풍 헤드라인+목업 슬롯) / `list`(꽃뱃지+불릿카드) |
-| `clean` (스타일 3, 짐코딩풍) | 상단 이미지+블랙 패널 | `clean` (2톤 헤드라인 + 흰색(#FFFFFF) 본문, 이미지 없으면 그라데이션 폴백) |
+| `clean` (스타일 2) | 상단 이미지+블랙 패널 | `clean` (2톤 헤드라인 + 흰색(#FFFFFF) 본문, 이미지 없으면 그라데이션 폴백) |
 
-- CTA(`style: "cta_dark"`)는 패밀리 공용 마무리 카드. 레거시 `style:"feature"/"list"`는 자동 이관(migrate)
+- CTA(`style: "cta_dark"`)는 패밀리 공용 마무리 카드. 제거된 미니멀/레거시 리스트 레이아웃은 터미널 기본 레이아웃으로 자동 이관(migrate)
 - **표지도 HTML로 렌더·편집 가능** — mono 커버 룩(사진+하단 그라데이션+줄별 레드 하이라이트)을 CSS로 재현. 줄별 하이라이트는 `box-decoration-break: clone`이라 편집·줄바꿈에도 유지. 하이라이트 색은 카드 `accent_color`(기본 #BE2323)
 - **와이어프레임 편집(Canva식)**: 블록 클릭 → 파란 박스+핸들. ✥=이동, 모서리=글자까지 스케일(텍스트는 fontSize, 터미널 등 컨테이너는 zoom), 좌우 엣지=폭만. `_ov[key]`에 `x/y/w/fs/zm` 저장 → 인라인 스타일이라 PNG·JSON에 그대로 반영
 - **이미지 팬(Canva식)**: cover로 잘린 이미지(clean 상단 미디어, mono 커버 배경)를 **직접 드래그**하면 프레임 안에서 사진 위치 이동 — `object-position` 조정, `_ov["__img:<필드>"]`에 `px/py`(%) 저장. contain 이미지(에디토리얼 목업 등)는 잘림 여분이 없어 팬 비활성
@@ -70,7 +68,7 @@ python build_editor.py --input sample_feature.json
 - **텍스트 정렬**: 블록 선택 → 우측 패널 [좌|중|우] 버튼. `_ov[key].ta`에 저장(인라인 `text-align`)돼 PNG·JSON·localStorage·초기화 자동 연동. 활성 버튼 재클릭 시 기본 정렬 복귀
 - **카드 순서 조정(Canva식)**: 각 카드 우상단 `.reorder`(↑/↓)로 `state.cards` 인접 스왑 후 `renderAll`. 표지는 버튼 미부여(맨 앞 고정), 첫 콘텐츠의 ↑·마지막의 ↓는 `disabled`(표지 자리 침범 방지). slot-tools는 `.card-scale` 밖 `.ui`라 PNG에 미포함
 - **핸들 마크(AI TUSOL) 비표시**: 모든 카드 렌더(터미널 크레딧·클린 알약·에디토리얼/리스트/CTA)에서 `__handle` span 제거 — 카드 위엔 계정 마크가 찍히지 않는다(터미널 상단은 페이지번호만). `state.handle_text`는 인스타 미리보기 계정명으로만 사용
-- **인스타 실시간 미리보기**: 우측 패널 상단에 인스타 게시물 목업(상태바·프로필헤더·♡💬✈🔖·좋아요수·캡션·하단탭바, 아이콘 인라인 SVG). `updatePhone()`가 `phoneIdx` 카드를 `cloneNode`→`scale(w/1080)`로 미러링, `saveState()`의 `schedulePhone()`(rAF 스로틀)로 모든 편집이 실시간 반영. `focusin` 시 편집 중 카드로 자동 포커스, 하단 `‹ n/total ›`로 스와이프. 폰은 편집 UI라 PNG/JSON과 무관
+- **인스타 실시간 미리보기**: 고정 왼쪽 열에 인스타 게시물 목업(상태바·프로필헤더·♡💬✈🔖·좋아요수·캡션·하단탭바, 아이콘 인라인 SVG)을 표시한다. `updatePhone()`가 `phoneIdx` 카드를 `cloneNode`→`scale(w/1080)`로 미러링하고, 왼쪽 카드 스크롤 위치와 `focusin`을 기준으로 자동 전환한다. 폰은 편집 UI라 PNG/JSON과 무관하다.
 - 마크업: `{accent}...{/accent}` 2톤 강조, `{b}...{/b}` 볼드
 - 테마: `theme.preset` = `"claude"`(테라코타) / `"bw"` / `"red"`(#BE2323) + 배경/액센트/강조색 커스텀 피커
   - **액센트는 프리셋 3종 모두 `#E72323` 고정** — 어떤 프리셋을 골라도 강조색이 흔들리지 않게 통일한 값. 카드별 커스텀 피커로만 덮어쓸 수 있다

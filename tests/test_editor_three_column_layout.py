@@ -64,6 +64,12 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         for color_id in ('id="cBg"', 'id="cAccent"', 'id="cEm"'):
             self.assertIn(color_id, self.html[panel_start:panel_end])
 
+    def test_minimal_family_is_removed_from_editor(self):
+        self.assertNotIn('data-fam="minimal"', self.html)
+        self.assertNotIn("minimal: { name:", self.html)
+        self.assertNotIn("function renderList", self.html)
+        self.assertNotIn("function renderEditorial", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()

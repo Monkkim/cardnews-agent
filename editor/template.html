@@ -135,127 +135,6 @@
 .feature.lay-terminal-hero .f-term .t-line { font-size: 31px; }
 .feature.lay-terminal-hero .f-body { margin-top: auto; margin-bottom: 110px; font-size: 32px; }
 
-/* ============ LIST(미니멀 패밀리) — 크림 배경 스킬/리스트 카드 ============ */
-.card.list {
-  background: var(--c-paper);
-  color: var(--c-paper-ink);
-  padding: 76px 84px 84px;
-}
-.list .l-meta {
-  display: flex; justify-content: space-between;
-  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
-  font-size: 25px; font-weight: 600; letter-spacing: 0.28em;
-  color: var(--c-paper-dim); text-transform: uppercase;
-}
-.list .l-num {
-  margin-top: 64px;
-  width: 128px; height: 128px;
-  display: flex; align-items: center; justify-content: center;
-  background-size: contain; background-repeat: no-repeat; background-position: center;
-  font-size: 56px; font-weight: 800; color: var(--c-paper);
-}
-.list .l-title {
-  margin-top: 44px;
-  font-size: 150px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.02;
-  color: var(--c-paper-ink);
-}
-.list .l-sub {
-  margin-top: 26px;
-  font-style: italic;
-  font-size: 46px; font-weight: 500; color: var(--c-warm);
-}
-.list .l-label {
-  margin-top: 54px;
-  font-size: 30px; font-weight: 800; letter-spacing: 0.06em;
-  color: var(--c-warm); text-transform: uppercase;
-}
-.list .l-mono {
-  margin-top: 14px;
-  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
-  font-size: 27px; color: var(--c-paper-dim); letter-spacing: 0.04em;
-}
-.list .l-bottom {
-  margin-top: auto;
-  display: flex; align-items: flex-end; gap: 40px;
-}
-.list .l-panel {
-  flex: 1;
-  background: var(--c-navy); border-radius: 30px;
-  padding: 52px 56px;
-  box-shadow: 0 16px 36px rgba(0,0,0,0.18);
-}
-.list .l-heading {
-  font-size: 35px; font-weight: 800; color: var(--c-panel-fg);
-  margin-bottom: 28px;
-}
-.list .l-bullets { list-style: none; margin: 0; padding: 0; }
-.list .l-bullets li {
-  position: relative; padding-left: 42px;
-  font-size: 32px; font-weight: 600; line-height: 1.45;
-  color: var(--c-panel-fg); margin-bottom: 22px;
-}
-.list .l-bullets li:last-child { margin-bottom: 0; }
-.list .l-bullets li::before {
-  content: ''; position: absolute; left: 4px; top: 16px;
-  width: 14px; height: 14px; border-radius: 50%;
-  background: var(--c-warm);
-}
-.list .l-art { width: 340px; max-height: 420px; object-fit: contain; flex: none; }
-.list .l-art.empty {
-  height: 340px; border: 3px dashed var(--c-paper-dim); border-radius: 20px;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--c-paper-dim); font-size: 26px;
-}
-
-/* ============ EDITORIAL(미니멀 패밀리) — 크림 대형 타이포 + 목업 ============ */
-.card.editorial {
-  background: var(--c-paper);
-  color: var(--c-paper-ink);
-  padding: 84px 84px 70px;
-}
-.editorial .e-meta {
-  display: flex; align-items: center; gap: 22px;
-  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace;
-  font-size: 25px; font-weight: 600; letter-spacing: 0.28em;
-  text-transform: uppercase; color: var(--c-warm);
-}
-.editorial .e-num { font-size: 46px; font-weight: 800; letter-spacing: 0.02em; color: var(--c-warm); }
-.editorial .e-star { font-size: 26px; }
-.editorial .e-rule { flex: 1; height: 2px; background: rgba(0,0,0,0.14); }
-.editorial .e-tag2 { color: var(--c-paper-dim); }
-.editorial .e-headline {
-  margin-top: 72px;
-  font-size: 92px; font-weight: 700; line-height: 1.2;
-  letter-spacing: -0.02em; color: var(--c-paper-ink);
-}
-.editorial .e-headline .ac { color: var(--c-warm); font-style: italic; font-weight: 600; }
-.editorial .e-sub {
-  margin-top: 46px;
-  font-size: 40px; font-weight: 500; font-style: italic; line-height: 1.5;
-  color: var(--c-paper-dim);
-}
-.editorial .e-media {
-  margin-top: auto; margin-bottom: 100px;
-  width: 100%; max-height: 560px; object-fit: contain;
-  border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.14);
-  display: block;
-}
-.editorial .e-media.empty {
-  height: 470px; border: 3px dashed var(--c-paper-dim); border-radius: 20px;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--c-paper-dim); font-size: 28px; box-shadow: none;
-}
-.editorial .e-foot {
-  position: absolute; left: 84px; right: 84px; bottom: 50px;
-  display: flex; align-items: center; gap: 14px;
-  font-size: 27px; font-style: italic; color: var(--c-paper-dim);
-}
-.editorial .e-foot .e-star2 { color: var(--c-warm); font-style: normal; }
-.editorial .e-page {
-  margin-left: auto; font-style: normal; letter-spacing: 0.22em;
-  font-family: 'Menlo', 'SF Mono', 'Pretendard', monospace; font-size: 24px;
-}
-
 /* ============ CLEAN(클린 패밀리) — 상단 이미지 + 블랙 패널 ============ */
 .card.clean { padding: 0; background: #0B0B0B; color: #FFFFFF; }
 .clean .cl-chip {
@@ -514,8 +393,7 @@ input[type=file] { display: none; }
   <h1>카드뉴스 편집기</h1>
   <span style="font-size:12px;color:#9CA0A8">스타일</span>
   <button class="btn fam" data-fam="terminal" title="테라코타 배경 + 터미널 위젯">1 터미널</button>
-  <button class="btn fam" data-fam="minimal" title="크림 배경 미니멀">2 미니멀</button>
-  <button class="btn fam" data-fam="clean" title="상단 이미지 + 블랙 패널">3 클린</button>
+  <button class="btn fam" data-fam="clean" title="상단 이미지 + 블랙 패널">2 클린</button>
   <label class="zoom">줌 <input type="range" id="zoom" min="0.2" max="0.7" step="0.05" value="0.4"></label>
   <span style="flex:1"></span>
   <button class="btn" id="addCard">+ 카드 추가</button>
@@ -662,8 +540,6 @@ document.getElementById('font-css').textContent = fontCss;
 const FAMILIES = {
   terminal: { name: '터미널', def: 'standard',
     layouts: { standard: '기본', 'terminal-top': '터미널 위', 'text-only': '텍스트만', 'terminal-hero': '터미널 크게' } },
-  minimal: { name: '미니멀', def: 'editorial',
-    layouts: { editorial: '에디토리얼', list: '리스트' } },
   clean: { name: '클린', def: 'clean',
     layouts: { clean: '기본' } }
 };
@@ -703,19 +579,17 @@ function isCoverCard(c) { return c.type === 'cover'; }
 function isCtaCard(c) { return c.style === 'cta_dark'; }
 function isBodyCard(c) { return !isCoverCard(c) && !isCtaCard(c); }
 
-// 레거시(style: feature/list) → 패밀리+레이아웃 스키마로 이관
+// 레거시 스타일/미니멀 패밀리 → 현재 패밀리 스키마로 이관
 function migrate(s) {
   s.theme = s.theme || {};
   s.theme.preset = s.theme.preset || 'claude';
   s.handle_text = s.handle_text || 'AI TUSOL';
-  if (!s.style_family || !FAMILIES[s.style_family]) {
-    const first = s.cards.find(isBodyCard);
-    s.style_family = (first && first.style === 'list') ? 'minimal' : 'terminal';
-  }
+  if (!s.style_family || !FAMILIES[s.style_family] || s.style_family === 'minimal') s.style_family = 'terminal';
   s.cards.forEach(c => {
     c._ov = c._ov || {};
     if (!isBodyCard(c)) return;
-    if (!c.layout) c.layout = c.style === 'list' ? 'list' : FAMILIES[s.style_family].def;
+    if (c.layout === 'list' || c.layout === 'editorial' || c.style === 'list') c.layout = 'standard';
+    if (!c.layout) c.layout = FAMILIES[s.style_family].def;
   });
   return s;
 }
@@ -785,25 +659,6 @@ function setPath(obj, path, val) {
   o[keys[keys.length - 1]] = val;
 }
 
-// ============ 꽃모양 넘버 뱃지 ============
-function scallopDataURI(fill) {
-  const n = 12, R = 60, cx = 64, cy = 64;
-  let d = '';
-  for (let i = 0; i < n; i++) {
-    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2;
-    const a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
-    const x0 = (cx + R * Math.cos(a0)).toFixed(2), y0 = (cy + R * Math.sin(a0)).toFixed(2);
-    const x1 = (cx + R * Math.cos(a1)).toFixed(2), y1 = (cy + R * Math.sin(a1)).toFixed(2);
-    const chord = Math.hypot(x1 - x0, y1 - y0);
-    const ar = (chord * 0.62).toFixed(2);
-    if (i === 0) d += `M${x0} ${y0}`;
-    d += `A${ar} ${ar} 0 0 1 ${x1} ${y1}`;
-  }
-  d += 'Z';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path d="${d}" fill="${fill}"/></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-}
-
 // ============ 카드 렌더링 ============
 function applyThemeVars(el) {
   const t = currentTheme();
@@ -866,46 +721,6 @@ function renderFeature(card, i, total) {
   </div>`;
 }
 
-function renderList(card, i, total) {
-  const t = currentTheme();
-  const bullets = (card.bullets || []).map((b, bi) =>
-    `<li data-bind="bullets.${bi}" data-bullet="${bi}" contenteditable="true">${markupToHtml(b)}</li>`
-  ).join('');
-  const art = card.illustration
-    ? `<img class="l-art img-slot" data-img="illustration" data-wirekey="__art" src="${card.illustration}">`
-    : `<div class="l-art empty img-slot" data-img="illustration">이미지 (더블클릭)</div>`;
-  return `<div class="card list">
-    <div class="l-meta"><span data-bind="copyright" contenteditable="true">${esc(card.copyright || '©2026')}</span><span data-bind="tag" contenteditable="true">${esc(card.tag || '')}</span></div>
-    <div class="l-num" style="background-image:url('${scallopDataURI(t.paperInk)}')" data-bind="number" data-wire="1" contenteditable="true">${esc(String(card.number != null ? card.number : i))}</div>
-    ${ed('l-title', 'title', markupToHtml(card.title || ''), true)}
-    ${ed('l-sub', 'subtitle', markupToHtml(card.subtitle || ''))}
-    ${ed('l-label', 'label', markupToHtml(card.label || ''))}
-    ${ed('l-mono', 'mono_label', markupToHtml(card.mono_label || ''))}
-    <div class="l-bottom">
-      <div class="l-panel" data-wirekey="__panel">
-        ${ed('l-heading', 'heading', markupToHtml(card.heading || ''), false, false)}
-        <ul class="l-bullets">${bullets}</ul>
-      </div>
-      ${art}
-    </div>
-  </div>`;
-}
-
-function renderEditorial(card, i, total) {
-  const media = card.image
-    ? `<img class="e-media img-slot" data-img="image" data-wirekey="__media" src="${card.image}">`
-    : `<div class="e-media empty img-slot" data-img="image" data-wirekey="__media">목업/이미지 업로드 (더블클릭)</div>`;
-  const num = card.number != null
-    ? `<span class="e-num" data-bind="number" contenteditable="true">${esc(String(card.number).padStart(2, '0'))}</span>` : '';
-  return `<div class="card editorial">
-    <div class="e-meta">${num}<span class="e-star">✦</span>${ed('e-tag', 'kicker', markupToHtml(card.kicker || 'WHAT IT IS'), false, false)}<span class="e-rule"></span>${ed('e-tag2', 'tag', markupToHtml(card.tag || ''), false, false)}</div>
-    ${ed('e-headline', 'headline', markupToHtml(card.headline || ''), true)}
-    ${ed('e-sub', 'subtitle', markupToHtml(card.subtitle || ''), true)}
-    ${media}
-    <div class="e-foot"><span class="e-star2">✳</span><span class="e-page">${pageSpan(card, i, total)}</span></div>
-  </div>`;
-}
-
 function renderClean(card, i, total) {
   const media = card.image
     ? `<img class="cl-media img-slot" data-img="image" data-wirekey="__media" src="${card.image}">`
@@ -930,8 +745,6 @@ function renderCta(card, i, total) {
 
 function renderBody(card, i, total) {
   switch (card.layout) {
-    case 'list': return renderList(card, i, total);
-    case 'editorial': return renderEditorial(card, i, total);
     case 'clean': return renderClean(card, i, total);
     default: return renderFeature(card, i, total);
   }
@@ -943,12 +756,7 @@ function ensureFields(c) {
   if (lay === 'standard' || lay === 'terminal-top' || lay === 'terminal-hero') {
     if (!c.terminal) c.terminal = { title: 'terminal', lines: [{ text: '$ 명령어 입력' }] };
   }
-  if (lay !== 'list' && !c.headline) c.headline = c.title || '헤드라인을 입력하세요';
-  if (lay === 'list') {
-    if (!c.title) c.title = (c.headline || '제목').split('\n')[0];
-    if (!c.bullets) c.bullets = ['첫 번째 항목'];
-    if (!c.heading) c.heading = '핵심 정리:';
-  }
+  if (!c.headline) c.headline = c.title || '헤드라인을 입력하세요';
   if ((lay === 'clean' || lay === 'standard' || lay === 'terminal-top' || lay === 'terminal-hero' || lay === 'text-only') && !c.body) {
     c.body = c.subtitle || '본문을 입력하세요.';
   }
@@ -1592,10 +1400,7 @@ document.getElementById('zoom').addEventListener('input', updateScaleBoxes);
 document.getElementById('addCard').addEventListener('click', () => {
   const f = state.style_family;
   let c;
-  if (f === 'minimal') {
-    c = { layout: 'editorial', kicker: 'WHAT IT IS', tag: 'DETAIL',
-      headline: '새 카드 {accent}헤드라인{/accent}', subtitle: '설명을 입력하세요.' };
-  } else if (f === 'clean') {
+  if (f === 'clean') {
     c = { layout: 'clean', number: state.cards.filter(isBodyCard).length + 1,
       headline: '새 카드 {accent}헤드라인{/accent}', body: '본문을 입력하세요.' };
   } else {

@@ -18,9 +18,8 @@ Codex가 이 저장소에서 작업할 때 참고할 가이드.
 Cardnews Agent/
 ├── cardnews_generator.py            ← Pillow 기반 PNG 생성기
 ├── build_editor.py                  ← 웹 편집기 빌더 (JSON → editor.html)
-├── editor/template.html             ← 편집기 템플릿 (스타일 패밀리 3종 + 편집형 커버 + 와이어프레임)
+├── editor/template.html             ← 편집기 템플릿 (스타일 패밀리 2종 + 편집형 커버 + 와이어프레임)
 ├── sample_feature.json              ← terminal 패밀리 샘플 (standard/terminal-top/text-only)
-├── sample_minimal.json              ← minimal 패밀리 샘플 (editorial/list)
 ├── sample_clean.json                ← clean 패밀리 샘플 (상단 이미지+블랙 패널)
 ├── sample_mono.json                 ← mono 스타일 5장 샘플 데이터
 ├── sample_cards.json                ← glow 스타일 샘플
@@ -49,7 +48,7 @@ python cardnews_generator.py --input <JSON파일>
 # 출력 폴더 지정
 python cardnews_generator.py --input sample_mono.json --output-dir output/mono
 
-# 웹 편집기 빌드 (스타일 패밀리 3종: terminal / minimal / clean)
+# 웹 편집기 빌드 (스타일 패밀리 2종: terminal / clean)
 python build_editor.py --input sample_feature.json
 # → output/YYYY-MM-DD-Editor/editor.html 생성 → 브라우저로 열어 편집/PNG 다운로드
 ```
@@ -77,10 +76,9 @@ python build_editor.py --input sample_feature.json
 | 패밀리 | 배경 | 레이아웃 |
 |---|---|---|
 | `terminal` (스타일 1) | 테라코타+배지+터미널 위젯 | `standard` / `terminal-top` / `text-only` / `terminal-hero` |
-| `minimal` (스타일 2) | 크림 미니멀 | `editorial`(2톤 세리프풍 헤드라인+목업 슬롯) / `list`(꽃뱃지+불릿카드) |
-| `clean` (스타일 3, 짐코딩풍) | 상단 이미지+블랙 패널 | `clean` (2톤 헤드라인 + 흰색(#FFFFFF) 본문, 이미지 없으면 그라데이션 폴백) |
+| `clean` (스타일 2) | 상단 이미지+블랙 패널 | `clean` (2톤 헤드라인 + 흰색(#FFFFFF) 본문, 이미지 없으면 그라데이션 폴백) |
 
-- CTA(`style: "cta_dark"`)는 패밀리 공용 마무리 카드다. 레거시 `style:"feature"/"list"`는 자동 이관(migrate)한다.
+- CTA(`style: "cta_dark"`)는 패밀리 공용 마무리 카드다. 제거된 미니멀/레거시 리스트 레이아웃은 터미널 기본 레이아웃으로 자동 이관(migrate)한다.
 - **표지도 HTML로 렌더·편집 가능**하다. mono 커버 룩(사진+하단 그라데이션+줄별 레드 하이라이트)을 CSS로 재현한다. 줄별 하이라이트는 `box-decoration-break: clone`으로 편집·줄바꿈에도 유지되며, 색은 카드 `accent_color`(기본 `#BE2323`)를 사용한다.
 - **와이어프레임 편집(Canva식)**: 블록 클릭 → 파란 박스+핸들. ✥=이동, 모서리=글자까지 스케일(텍스트는 `fontSize`, 터미널 등 컨테이너는 `zoom`), 좌우 엣지=폭만 변경한다. `_ov[key]`에 `x/y/w/fs/zm`을 저장해 PNG·JSON에도 반영한다.
 - **이미지 팬(Canva식)**: cover로 잘린 이미지(clean 상단 미디어, mono 커버 배경)를 직접 드래그하면 `object-position`이 바뀐다. `_ov["__img:<필드>"]`에 `px/py`(%)를 저장한다. contain 이미지는 팬이 비활성이다.
