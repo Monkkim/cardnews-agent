@@ -2,7 +2,9 @@
   "title": "Claude 디자인 스킬 6가지",
   "handle_text": "AI TUSOL",
   "style_family": "clean",
-  "theme": { "preset": "claude" },
+  "theme": {
+    "preset": "claude"
+  },
   "cards": [
     {
       "type": "cover",
@@ -56,7 +58,9 @@
       "style": "cta_dark",
       "label": "SAVE THE POST",
       "title": "저장해두고\n{accent}하나씩 써보세요{/accent}",
-      "body": "팔로우하면 매주 클로드 활용법을\n카드뉴스로 받아볼 수 있어요"
+      "body": "필요할 때 바로 꺼내 쓸 수 있도록\n지금 프로젝트에 맞는 스킬부터 골라보세요",
+      "cta_image": "assets/cta-instagram-phone.png",
+      "type": "cta"
     }
   ]
 }

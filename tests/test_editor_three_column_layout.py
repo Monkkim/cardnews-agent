@@ -100,6 +100,11 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn('let lastFormatNode = null', self.html)
         self.assertIn('range.intersectsNode(lastFormatNode)', self.html)
 
+    def test_cta_supports_instagram_phone_art(self):
+        self.assertIn('class="c-phone"', self.html)
+        self.assertIn('data-img="cta_image"', self.html)
+        self.assertIn('background: #000', self.html)
+
 
 if __name__ == "__main__":
     unittest.main()

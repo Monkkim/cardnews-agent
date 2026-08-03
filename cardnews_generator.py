@@ -918,6 +918,52 @@ def render_content(img, card, fonts):
 def render_cta(img, card, fonts):
     draw = ImageDraw.Draw(img)
 
+    # 인스타그램 CTA 변형: 순검정 배경 + 흰색 디바이스 프레임
+    cta_image = card.get("cta_image")
+    if cta_image:
+        draw.rectangle([(0, 0), (W, H)], fill=(0, 0, 0))
+        f_label = fonts.get("category", fonts["source"])
+        f_title = fonts.get("summary", fonts["headline"])
+        f_body = fonts.get("body", fonts["source"])
+        label = card.get("label", "SAVE THE POST").upper()
+        lx = W // 2 - text_w(label, f_label) // 2
+        draw.text((lx, 78), label, font=f_label, fill=(255, 255, 255))
+        title = card.get("title", card.get("summary", ""))
+        title_lines = title.split("\n")
+        y = 150
+        for line in title_lines:
+            clean = strip_accent(line)
+            if clean:
+                x = W // 2 - text_w(clean, f_title) // 2
+                draw_rich_line(draw, line, x, y, f_title, (255, 255, 255), COLORS["accent_bright"])
+                y += line_h(f_title) + 8
+        body = card.get("body", "")
+        if body:
+            y += 12
+            wrap_and_draw(draw, body, PAD, y, f_body, int(line_h(f_body) * 1.35), (255, 255, 255), COLORS["accent_bright"], align="center")
+
+        try:
+            src = Image.open(cta_image).convert("RGB")
+            fw, fh = 620, 530
+            fx, fy = (W - fw) // 2, 640
+            draw.rounded_rectangle((fx, fy, fx + fw, fy + fh), radius=38, fill=(255, 255, 255))
+            inner_w, inner_h = fw - 28, fh - 28
+            ratio = max(inner_w / src.width, inner_h / src.height)
+            resized = src.resize((int(src.width * ratio), int(src.height * ratio)), Image.LANCZOS)
+            left = (resized.width - inner_w) // 2
+            top = (resized.height - inner_h) // 2
+            crop = resized.crop((left, top, left + inner_w, top + inner_h))
+            mask = Image.new("L", (inner_w, inner_h), 0)
+            ImageDraw.Draw(mask).rounded_rectangle((0, 0, inner_w, inner_h), radius=26, fill=255)
+            img.paste(crop, (fx + 14, fy + 14), mask)
+        except Exception as exc:
+            print(f"    CTA 이미지 로드 실패 ({cta_image}): {exc}")
+        follow = card.get("follow_text", "Follow →")
+        fw_text = fonts.get("handle", fonts["source"])
+        fx = W // 2 - text_w(follow, fw_text) // 2
+        draw.text((fx, 1288), follow, font=fw_text, fill=(150, 150, 150))
+        return img
+
     f_sum = fonts["summary"]
     f_act = fonts["action"]
     f_src = fonts["source"]
@@ -1207,7 +1253,7 @@ def render_card(card, idx, total, fonts, assets):
             pp = card.get("photo_position")
             img = place_content_photo(img, content_photo, ta, tv, pp)
 
-        if card_type == "content":
+        if card_type == "content" and style != "cta_dark":
             img, text_end_y, headline_start_y = render_content(img, card, fonts)
             text_valign = card.get("text_valign", "middle")
             # 인용 위젯 우선, 그 다음 사진 프레임
@@ -1215,7 +1261,7 @@ def render_card(card, idx, total, fonts, assets):
                 img = place_quote_widget(img, card, fonts, text_end_y, text_valign, headline_start_y)
             elif card.get("photo_hint") and not content_photo:
                 img = place_placeholder_frame(img, text_end_y, text_valign, headline_start_y)
-        elif card_type == "cta":
+        elif card_type == "cta" or style == "cta_dark":
             img = render_cta(img, card, fonts)
 
     # 공통 요소 (최종 이미지 위에)

@@ -42,7 +42,7 @@ def resolve_path(path, json_dir):
 def embed_card_images(data, json_dir):
     """카드 내 이미지 경로(illustration/image/bg_image)를 base64 data URL로 치환."""
     for card in data["cards"]:
-        for field in ("illustration", "image", "bg_image"):
+        for field in ("illustration", "image", "bg_image", "cta_image"):
             val = card.get(field)
             if val and not val.startswith("data:"):
                 path = resolve_path(val, json_dir)
