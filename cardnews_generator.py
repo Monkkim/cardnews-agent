@@ -918,58 +918,24 @@ def render_content(img, card, fonts):
 def render_cta(img, card, fonts):
     draw = ImageDraw.Draw(img)
 
-    # 인스타그램 CTA 변형: 순검정 배경 + 흰색 디바이스 프레임
-    cta_image = card.get("cta_image") or os.path.join(os.path.dirname(__file__), "assets", "cta-profile-screen.jpg")
+    # CTA 배경은 사용자가 지정한 1080×1350 완성 목업 이미지를 그대로 고정
+    cta_image = card.get("cta_image") or os.path.join(os.path.dirname(__file__), "assets", "cta-background-fixed.png")
     if cta_image:
-        draw.rectangle([(0, 0), (W, H)], fill=(0, 0, 0))
+        try:
+            src = Image.open(cta_image).convert("RGB").resize((W, H), Image.LANCZOS)
+            img.paste(src, (0, 0))
+        except Exception as exc:
+            print(f"    CTA 배경 로드 실패 ({cta_image}): {exc}")
+        draw = ImageDraw.Draw(img)
         f_label = fonts.get("category", fonts["source"])
         f_title = fonts.get("summary", fonts["headline"])
-        f_body = fonts.get("body", fonts["source"])
-        label = card.get("label", "SAVE THE POST").upper()
+        label = card.get("label", "저를 팔로우하세요")
         lx = W // 2 - text_w(label, f_label) // 2
-        draw.text((lx, 78), label, font=f_label, fill=(255, 255, 255))
-        title = card.get("title", card.get("summary", ""))
-        title_lines = title.split("\n")
-        y = 150
-        for line in title_lines:
-            clean = strip_accent(line)
-            if clean:
-                x = W // 2 - text_w(clean, f_title) // 2
-                draw_rich_line(draw, line, x, y, f_title, (255, 255, 255), COLORS["accent_bright"])
-                y += line_h(f_title) + 8
-        body = card.get("body", "")
-        if body:
-            y += 12
-            wrap_and_draw(draw, body, PAD, y, f_body, int(line_h(f_body) * 1.35), (255, 255, 255), COLORS["accent_bright"], align="center")
-
-        try:
-            src = Image.open(cta_image).convert("RGB")
-            fw, fh = 700, 780
-            fx, fy = (W - fw) // 2, 420
-            draw.rounded_rectangle((fx, fy, fx + fw, fy + fh), radius=58, fill=(9, 10, 13), outline=(45, 48, 54), width=2)
-            inner_w, inner_h = fw - 28, fh - 34
-            screen = Image.new("RGB", (inner_w, inner_h), (255, 255, 255))
-            ratio = min(inner_w / src.width, inner_h / src.height)
-            resized = src.resize((int(src.width * ratio), int(src.height * ratio)), Image.LANCZOS)
-            sx = (inner_w - resized.width) // 2
-            sy = (inner_h - resized.height) // 2
-            screen.paste(resized, (sx, sy))
-            mask = Image.new("L", (inner_w, inner_h), 0)
-            ImageDraw.Draw(mask).rounded_rectangle((0, 0, inner_w, inner_h), radius=43, fill=255)
-            img.paste(screen, (fx + 14, fy + 18), mask)
-            draw.rounded_rectangle((fx + fw // 2 - 66, fy + 13, fx + fw // 2 + 66, fy + 41), radius=18, fill=(5, 5, 6))
-            # 인스타그램 화면 하단의 CTA 버튼
-            by = fy + fh - 68
-            bw = (inner_w - 22) // 2
-            draw.rounded_rectangle((fx + 14, by, fx + 14 + bw, by + 42), radius=12, fill=COLORS["accent"])
-            draw.rounded_rectangle((fx + 24 + bw, by, fx + 24 + bw * 2, by + 42), radius=12, fill=(255, 255, 255), outline=(205, 205, 205), width=2)
-            fb = fonts.get("body", fonts["source"])
-            follow = "팔로우"
-            message = "메시지 보내기"
-            draw.text((fx + 14 + (bw - text_w(follow, fb)) // 2, by + 7), follow, font=fb, fill=(255, 255, 255))
-            draw.text((fx + 24 + bw + (bw - text_w(message, fb)) // 2, by + 7), message, font=fb, fill=(20, 20, 20))
-        except Exception as exc:
-            print(f"    CTA 이미지 로드 실패 ({cta_image}): {exc}")
+        draw.text((lx, 72), label, font=f_label, fill=(220, 220, 220))
+        title = strip_accent(card.get("title", "댓글에 뭐라뭐라 남겨주세요"))
+        tx = W // 2 - text_w(title, f_title) // 2
+        draw.text((tx, 142), title, font=f_title, fill=COLORS["accent_bright"])
+        return img
         follow = card.get("follow_text", "Follow →")
         fw_text = fonts.get("handle", fonts["source"])
         fx = W // 2 - text_w(follow, fw_text) // 2
@@ -1275,6 +1241,10 @@ def render_card(card, idx, total, fonts, assets):
                 img = place_placeholder_frame(img, text_end_y, text_valign, headline_start_y)
         elif card_type == "cta" or style == "cta_dark":
             img = render_cta(img, card, fonts)
+
+        # CTA는 고정 배경 이미지 자체가 완성본이므로 공통 프로필 푸터를 덧그리지 않는다.
+        if card_type == "cta" or style == "cta_dark":
+            return img
 
     # 공통 요소 (최종 이미지 위에)
     draw = ImageDraw.Draw(img)

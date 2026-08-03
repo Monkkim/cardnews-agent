@@ -101,12 +101,9 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn('range.intersectsNode(lastFormatNode)', self.html)
 
     def test_cta_supports_instagram_phone_art(self):
-        self.assertIn('class="c-phone"', self.html)
-        self.assertIn('data-img="cta_image"', self.html)
+        self.assertIn('class="cta-fixed-bg"', self.html)
         self.assertIn('background: #000', self.html)
-        self.assertIn('__CTA_PROFILE_B64__', self.html)
-        self.assertIn('팔로우</button>', self.html)
-        self.assertIn('메시지 보내기</button>', self.html)
+        self.assertIn('__CTA_BG_B64__', self.html)
 
 
 if __name__ == "__main__":
