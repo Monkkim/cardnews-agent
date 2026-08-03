@@ -357,6 +357,7 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
 }
 #cards {
   min-width: 0;
+  grid-column: 2;
   padding: 130px 40px 120px;
   display: flex;
   flex-direction: column;
@@ -372,11 +373,14 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
   flex-direction: column;
   background: #17181C;
   border-right: 1px solid #3D4048;
-  position: sticky;
+  position: fixed;
+  left: 0;
   top: 64px;
-  align-self: start;
-  height: calc(100vh - 64px);
-  overflow-y: auto;
+  bottom: 0;
+  width: calc((100vw - 340px) / 2);
+  height: auto;
+  overflow: hidden;
+  z-index: 30;
 }
 #preview .grp { width: 100%; }
 #preview .phone { position: static; }
@@ -413,6 +417,7 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
 }
 #panel {
   position: sticky; top: 64px; height: calc(100vh - 64px); width: auto; min-width: 0; z-index: 40;
+  grid-column: 3;
   background: #1F2127; border-left: 1px solid #2E3138;
   padding: 20px; overflow-y: auto;
 }
@@ -484,12 +489,15 @@ input[type=file] { display: none; }
   #cards { padding: 108px 20px 60px; }
   #preview {
     position: static;
+    width: auto;
+    grid-column: auto;
     height: auto;
     overflow: visible;
     padding: 24px 20px 40px;
   }
   #panel {
     position: static;
+    grid-column: auto;
     height: auto;
     max-height: none;
     border-left: 0;

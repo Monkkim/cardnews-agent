@@ -38,8 +38,11 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn("width: min(100%, 380px)", self.html)
 
     def test_preview_stays_fixed_while_cards_scroll(self):
-        self.assertIn("position: sticky;", self.html)
-        self.assertIn("height: calc(100vh - 64px)", self.html)
+        self.assertIn("position: fixed;", self.html)
+        self.assertIn("width: calc((100vw - 340px) / 2)", self.html)
+        self.assertIn("overflow: hidden", self.html)
+        self.assertIn("grid-column: 2", self.html)
+        self.assertIn("grid-column: 3", self.html)
         self.assertIn("function syncPhoneToScroll()", self.html)
         self.assertIn("window.addEventListener('scroll', scheduleScrollSync", self.html)
 

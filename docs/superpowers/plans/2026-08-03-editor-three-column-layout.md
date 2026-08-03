@@ -223,7 +223,7 @@ function syncPhoneToScroll() {
 window.addEventListener('scroll', scheduleScrollSync, { passive: true });
 ```
 
-Keep `#preview` sticky as a whole column (`height: calc(100vh - 64px)`) and reset it to normal flow in the narrow-screen media query.
+Keep `#preview` fixed as a whole viewport column (`left: 0; top: 64px; bottom: 0`) and reset it to normal flow in the narrow-screen media query. Assign `#cards` to grid column 2 and `#panel` to grid column 3 so the fixed preview does not collapse the remaining columns.
 
 - [ ] **Step 4: Run the synchronization tests**
 
