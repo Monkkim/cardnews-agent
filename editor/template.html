@@ -270,7 +270,7 @@
   background: linear-gradient(135deg, var(--c-bg), var(--c-bg-deep));
   color: rgba(255,255,255,0.72); font-size: 30px;
 }
-.clean .cl-panel { flex: 1; background: #0B0B0B; padding: 100px 84px 70px; position: relative; }
+.clean .cl-panel { flex: 1; background: #0B0B0B; padding: 30px 84px 70px; position: relative; }
 .clean .cl-headline {
   font-size: 66px; font-weight: 800; line-height: 1.3;
   letter-spacing: -0.01em; color: #FFFFFF;
@@ -350,7 +350,30 @@ body {
 .color-set { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #9CA0A8; }
 .color-set input[type=color] { width: 26px; height: 26px; border: none; padding: 0; background: none; cursor: pointer; }
 label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center; gap: 8px; }
-#cards { padding: 130px 380px 120px 40px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
+#workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px 340px;
+  min-height: calc(100vh - 64px);
+}
+#cards {
+  min-width: 0;
+  padding: 130px 40px 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+#preview {
+  min-width: 0;
+  padding: 88px 18px 40px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
+  background: #17181C;
+}
+#preview .grp { width: 100%; }
+#preview .phone { position: sticky; top: 88px; }
 .slot { position: relative; }
 .slot-tools {
   display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
@@ -383,7 +406,7 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
   font-size: 15px; color: #4D9FFF; font-weight: 800;
 }
 #panel {
-  position: fixed; top: 64px; right: 0; bottom: 0; width: 340px; z-index: 40;
+  position: sticky; top: 64px; height: calc(100vh - 64px); width: auto; min-width: 0; z-index: 40;
   background: #1F2127; border-left: 1px solid #2E3138;
   padding: 20px; overflow-y: auto;
 }
@@ -450,6 +473,19 @@ input[type=file] { display: none; }
 .ph-arrows button:hover { background: #3A3D45; }
 .ph-arrows button:disabled { opacity: 0.3; cursor: default; }
 .ph-count { font-size: 12px; color: #9CA0A8; font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
+@media (max-width: 1100px) {
+  #workspace { display: grid; grid-template-columns: 1fr; }
+  #cards { padding: 108px 20px 60px; }
+  #preview { padding: 24px 20px 40px; }
+  #preview .phone { position: static; }
+  #panel {
+    position: static;
+    height: auto;
+    max-height: none;
+    border-left: 0;
+    border-top: 1px solid #2E3138;
+  }
+}
 </style>
 </head>
 <body>
@@ -475,8 +511,6 @@ input[type=file] { display: none; }
   <button class="btn primary" id="downloadAll">전체 PNG 다운로드</button>
 </div>
 
-<div id="cards"></div>
-
 <div id="wire">
   <div class="wh mv" data-h="mv" title="드래그로 이동">✥</div>
   <div class="wh c nw" data-h="nw"></div>
@@ -487,8 +521,11 @@ input[type=file] { display: none; }
   <div class="wh eg w" data-h="w"></div>
 </div>
 
-<div id="panel">
-  <div class="grp" id="pPhone">
+<main id="workspace">
+  <div id="cards"></div>
+
+  <section id="preview" aria-label="인스타그램 미리보기">
+    <div class="grp" id="pPhone">
     <h2>미리보기 (인스타그램)</h2>
     <div class="phone">
       <div class="ph-frame">
@@ -528,8 +565,11 @@ input[type=file] { display: none; }
       <span class="ph-count">1 / 1</span>
       <button class="ph-next" title="다음 카드">›</button>
     </div>
-  </div>
-  <div class="grp" id="pText" style="display:none">
+    </div>
+  </section>
+
+  <aside id="panel" aria-label="텍스트 및 스타일 수정 패널">
+    <div class="grp" id="pText" style="display:none">
     <h2>선택한 텍스트</h2>
     <div class="row"><label>크기</label><input type="range" id="fSize" min="14" max="220" step="1"><span class="val" id="fSizeV"></span></div>
     <div class="row"><label>굵기</label><input type="range" id="fWeight" min="100" max="900" step="25"><span class="val" id="fWeightV"></span></div>
@@ -562,21 +602,22 @@ input[type=file] { display: none; }
       </div>
     </div>
   </div>
-  <div class="grp">
-    <h2>사용법</h2>
-    <div class="hint">
-      · 텍스트를 클릭하면 바로 수정할 수 있어요<br>
-      · 클릭하면 파란 와이어프레임 박스가 떠요:<br>
-      &nbsp;&nbsp;— 위 ✥ 드래그 = 위치 이동<br>
-      &nbsp;&nbsp;— 모서리 드래그 = 글자까지 확대/축소<br>
-      &nbsp;&nbsp;— 좌우 엣지 드래그 = 박스 폭만 조절<br>
-      · 텍스트 선택 후 오른쪽 슬라이더로 크기/굵기<br>
-      · 이미지는 <b>더블클릭</b>으로 교체해요<br>
-      · 상단 [스타일]로 전체 스타일, 카드 위 셀렉트로 카드별 레이아웃 변경<br>
-      · 편집 내용은 자동 저장돼요 (이 브라우저에)
+    <div class="grp">
+      <h2>사용법</h2>
+      <div class="hint">
+        · 텍스트를 클릭하면 바로 수정할 수 있어요<br>
+        · 클릭하면 파란 와이어프레임 박스가 떠요:<br>
+        &nbsp;&nbsp;— 위 ✥ 드래그 = 위치 이동<br>
+        &nbsp;&nbsp;— 모서리 드래그 = 글자까지 확대/축소<br>
+        &nbsp;&nbsp;— 좌우 엣지 드래그 = 박스 폭만 조절<br>
+        · 텍스트 선택 후 오른쪽 슬라이더로 크기/굵기<br>
+        · 이미지는 <b>더블클릭</b>으로 교체해요<br>
+        · 상단 [스타일]로 전체 스타일, 카드 위 셀렉트로 카드별 레이아웃 변경<br>
+        · 편집 내용은 자동 저장돼요 (이 브라우저에)
+      </div>
     </div>
-  </div>
-</div>
+  </aside>
+</main>
 
 <input type="file" id="filePick" accept="image/*">
 
