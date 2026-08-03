@@ -628,7 +628,11 @@ function loadState() {
 let state = loadState();
 let saveTimer = null;
 function saveState() {
-  schedulePhone(); // 모든 편집(input/슬라이더/와이어/정렬/색상)이 saveState를 거치므로 여기서 폰 갱신
+  // 편집기에서 변경한 DOM을 같은 프레임 안에 왼쪽 미리보기에 반영한다.
+  // rAF만 사용하면 슬라이더를 빠르게 움직일 때 한 프레임 이상 늦거나,
+  // 패널이 직접 수정한 요소가 다음 렌더까지 미러에 남는 문제가 생긴다.
+  updatePhone();
+  schedulePhone();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
@@ -946,6 +950,20 @@ function scheduleScrollSync() {
 }
 window.addEventListener('scroll', scheduleScrollSync, { passive: true });
 window.addEventListener('resize', scheduleScrollSync);
+
+// 패널 슬라이더/와이어/직접 텍스트 입력처럼 서로 다른 편집 경로도
+// 모두 같은 미리보기 갱신 경로를 사용하도록 카드 DOM을 감시한다.
+// state 저장을 거치지 않는 브라우저의 contenteditable·인라인 스타일 변경도
+// 다음 프레임에 즉시 폰 미러에 반영된다.
+const cardsMutationObserver = new MutationObserver(() => schedulePhone());
+cardsMutationObserver.observe(document.getElementById('cards'), {
+  subtree: true,
+  childList: true,
+  characterData: true,
+  attributes: true,
+  attributeFilter: ['style', 'class', 'src']
+});
+
 document.querySelector('.ph-prev').addEventListener('click', () => { phoneIdx--; updatePhone(); });
 document.querySelector('.ph-next').addEventListener('click', () => { phoneIdx++; updatePhone(); });
 
