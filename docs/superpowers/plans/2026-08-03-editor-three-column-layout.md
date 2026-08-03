@@ -94,7 +94,7 @@ Add a wrapper around the three regions and use the existing panel width. The des
 ```css
 #workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px 340px;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr) 340px;
   min-height: calc(100vh - 64px);
 }
 #cards {
@@ -115,6 +115,7 @@ Add a wrapper around the three regions and use the existing panel width. The des
 }
 #preview .grp { width: 100%; }
 #preview .phone { position: sticky; top: 88px; }
+#preview { border-left: 1px solid #3D4048; }
 #panel {
   position: sticky;
   top: 64px;
@@ -252,7 +253,7 @@ p = Path('/tmp/cardnews-three-column-editor.html')
 s = p.read_text(encoding='utf-8')
 assert s.index('id="cards"') < s.index('id="preview"') < s.index('id="panel"')
 assert 'id="pPhone"' in s
-assert 'grid-template-columns: minmax(0, 1fr) 360px 340px' in s
+assert 'grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr) 340px' in s
 print('generated layout contract: PASS')
 PY
 ```

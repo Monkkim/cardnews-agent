@@ -29,6 +29,14 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn("@media", self.html)
         self.assertIn("grid-template-columns: 1fr", self.html)
 
+    def test_editor_and_preview_columns_are_balanced(self):
+        self.assertIn(
+            "grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr) 340px",
+            self.html,
+        )
+        self.assertIn("border-left: 1px solid #3D4048", self.html)
+        self.assertIn("width: min(100%, 380px)", self.html)
+
     def test_preview_update_contract_is_preserved(self):
         for selector in (".ph-media", ".ph-name", ".ph-cap-name", ".ph-cap-txt"):
             self.assertIn(selector, self.html)

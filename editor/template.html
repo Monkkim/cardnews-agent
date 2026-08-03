@@ -352,7 +352,7 @@ body {
 label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center; gap: 8px; }
 #workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px 340px;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr) 340px;
   min-height: calc(100vh - 64px);
 }
 #cards {
@@ -371,6 +371,7 @@ label.zoom { font-size: 12px; color: #9CA0A8; display: flex; align-items: center
   align-items: center;
   flex-direction: column;
   background: #17181C;
+  border-left: 1px solid #3D4048;
 }
 #preview .grp { width: 100%; }
 #preview .phone { position: sticky; top: 88px; }
@@ -424,7 +425,7 @@ input[type=file] { display: none; }
 #pPhone { margin-bottom: 24px; }
 .phone { display: flex; justify-content: center; }
 .ph-frame {
-  width: 300px; background: #000; color: #fff;
+  width: min(100%, 380px); background: #000; color: #fff;
   border: 1px solid #333; border-radius: 30px; overflow: hidden;
   box-shadow: 0 12px 34px rgba(0,0,0,0.55);
   font-family: -apple-system, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
