@@ -15,9 +15,13 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertLess(self.html.index('id="preview"'), self.html.index('id="panel"'))
 
     def test_preview_is_not_nested_in_settings_panel(self):
+        preview_region = self.html.index('<section id="preview"')
+        preview_end = self.html.index('</section>', preview_region)
         preview = self.html.index('id="preview"')
         panel = self.html.index('id="panel"')
         self.assertLess(preview, panel)
+        self.assertGreater(self.html.index('id="pPhone"'), preview_region)
+        self.assertLess(self.html.index('id="pPhone"'), preview_end)
         self.assertNotIn('id="pPhone"', self.html[panel:])
 
     def test_responsive_layout_rule_exists(self):
