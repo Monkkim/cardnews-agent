@@ -43,6 +43,7 @@ class EditorThreeColumnLayoutTests(unittest.TestCase):
         self.assertIn("overflow: hidden", self.html)
         self.assertIn("grid-column: 2", self.html)
         self.assertIn("grid-column: 3", self.html)
+        self.assertIn("padding: 12px 18px 20px", self.html)
         self.assertIn("function syncPhoneToScroll()", self.html)
         self.assertIn("window.addEventListener('scroll', scheduleScrollSync", self.html)
 
