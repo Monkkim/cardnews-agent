@@ -1,0 +1,63 @@
+{
+  "title": "클로드 코드 안에서 코덱스 부르기",
+  "handle_text": "AI TUSOL",
+  "style_family": "terminal",
+  "theme": { "preset": "claude" },
+  "cards": [
+    {
+      "type": "cover",
+      "style": "mono",
+      "title": "클로드 코드 안에서\n코덱스를 부르는 방법",
+      "bg_image": "/Users/user/My Agent/Cardnews Agent/assets/cli/cli_cover.png"
+    },
+    {
+      "layout": "text-only",
+      "kicker": "INTRO / 왜 못 했나",
+      "headline": "둘 다 쓰는데, {accent}같이 쓰진 못했다.{/accent}",
+      "body": "클로드 코드도 쓰고 코덱스도 씁니다. 저도 그래요. 그런데 둘을 {b}같이{/b} 쓰진 못하고 있었죠. 터미널 두 개 띄워놓고 코드 복사해서 옮기는 게 전부였습니다."
+    },
+    {
+      "layout": "text-only",
+      "kicker": "다들 들어본 말",
+      "headline": "{accent}“클로드로 기획하고\n코덱스로 만들어라”{/accent}",
+      "body": "이 말은 다들 한 번쯤 들어보셨을 거예요. 저도 고개는 끄덕였는데, 정작 {b}그걸 어떻게 하는 건지{/b}는 아무도 안 알려주더군요."
+    },
+    {
+      "layout": "terminal-top",
+      "kicker": "OPENAI 공식 플러그인",
+      "headline": "OpenAI가 직접 만들었다. {accent}별 26,700개.{/accent}",
+      "body": "누가 깃허브에 뿌린 게 아니라, OpenAI가 직접 만든 클로드 코드 플러그인이에요. 설치는 {b}세 줄이면 끝{/b}. 마지막에 /codex:setup 한 번이면 쓰던 코덱스 계정이 그대로 붙습니다.",
+      "terminal": {
+        "title": "install — codex plugin",
+        "lines": [
+          { "text": "/plugin marketplace add openai/codex-plugin-cc" },
+          { "text": "/plugin install codex@openai-codex" },
+          { "text": "/reload-plugins" },
+          { "text": "/codex:setup  → 계정 자동 연결", "accent": true }
+        ]
+      }
+    },
+    {
+      "layout": "terminal-top",
+      "kicker": "설치 후 이렇게 쓴다",
+      "headline": "명령어 {accent}다섯 개면 끝이에요.{/accent}",
+      "body": "리뷰는 시간이 좀 걸려요. {b}--background{/b}를 붙여 백그라운드로 돌려두고, 그 사이 다른 작업을 하면 됩니다.",
+      "terminal": {
+        "title": "codex — 5 commands",
+        "lines": [
+          { "text": "/codex:review              # 코드 리뷰" },
+          { "text": "/codex:adversarial-review  # 설계 반박" },
+          { "text": "/codex:rescue              # 작업 이관", "accent": true },
+          { "text": "/codex:transfer            # 대화 이관" },
+          { "text": "/codex:status              # 상태 확인" }
+        ]
+      }
+    },
+    {
+      "style": "cta_dark",
+      "label": "이제 이렇게 씁니다",
+      "title": "모델 하나에 다\n맡기던 시기는\n{accent}지났다{/accent}",
+      "body": "클로드가 짠 코드를 코덱스가 뜯어봅니다.\n저는 앞으로 리뷰는 코덱스한테 넘길 거예요."
+    }
+  ]
+}

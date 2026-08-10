@@ -40,6 +40,7 @@ COLORS = {
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_PATH = os.path.join(SCRIPT_DIR, "fonts", "PretendardVariable.ttf")
+NOTO_FONT_PATH = os.path.join(SCRIPT_DIR, "fonts", "NotoSansKR-Variable.ttf")
 
 GLOW_PRESETS = [
     [(540, 400, 550, 90), (180, 1050, 400, 50)],
@@ -53,8 +54,8 @@ GLOW_PRESETS = [
 # ============================================================
 # 폰트 — Pretendard Variable (ExtraBold 중심)
 # ============================================================
-def load_font(size, weight=b"ExtraBold"):
-    f = ImageFont.truetype(FONT_PATH, size)
+def load_font(size, weight=b"ExtraBold", font_path=FONT_PATH):
+    f = ImageFont.truetype(font_path, size)
     f.set_variation_by_name(weight)
     return f
 
@@ -917,6 +918,30 @@ def render_content(img, card, fonts):
 def render_cta(img, card, fonts):
     draw = ImageDraw.Draw(img)
 
+    # CTA 배경은 사용자가 지정한 1080×1350 완성 목업 이미지를 그대로 고정
+    cta_image = card.get("cta_image") or os.path.join(os.path.dirname(__file__), "assets", "cta-background-fixed.png")
+    if cta_image:
+        try:
+            src = Image.open(cta_image).convert("RGB").resize((W, H), Image.LANCZOS)
+            img.paste(src, (0, 0))
+        except Exception as exc:
+            print(f"    CTA 배경 로드 실패 ({cta_image}): {exc}")
+        draw = ImageDraw.Draw(img)
+        f_label = fonts.get("category", fonts["source"])
+        f_title = fonts.get("summary", fonts["headline"])
+        label = card.get("label", "저를 팔로우하세요")
+        lx = W // 2 - text_w(label, f_label) // 2
+        draw.text((lx, 72), label, font=f_label, fill=(220, 220, 220))
+        title = strip_accent(card.get("title", "댓글에 뭐라뭐라 남겨주세요"))
+        tx = W // 2 - text_w(title, f_title) // 2
+        draw.text((tx, 142), title, font=f_title, fill=COLORS["accent_bright"])
+        return img
+        follow = card.get("follow_text", "Follow →")
+        fw_text = fonts.get("handle", fonts["source"])
+        fx = W // 2 - text_w(follow, fw_text) // 2
+        draw.text((fx, 1288), follow, font=fw_text, fill=(150, 150, 150))
+        return img
+
     f_sum = fonts["summary"]
     f_act = fonts["action"]
     f_src = fonts["source"]
@@ -973,18 +998,23 @@ MONO_HL_PAD_Y_BOT = 4      # 하단 패딩
 
 def render_mono_cover(img, card, fonts):
     """Mono 커버 — 배경 이미지 위에 줄별 레드 하이라이트 + 흰색 타이틀."""
+    title_x = int(card.get("mono_title_x", MONO_TITLE_X))
+    title_y = int(card.get("mono_title_y", MONO_TITLE_Y))
     # 상단 오버레이 없음 (원본 밝기 유지) — 하단 그라데이션만 적용
     # 하단 그라데이션 오버레이 (타이틀 주변 ~ 바닥)
     grad = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     g_draw = ImageDraw.Draw(grad)
-    grad_start = MONO_TITLE_Y - 150
+    grad_start = title_y - 150
     for gy in range(max(0, grad_start), H):
         alpha = min(int((gy - grad_start) / 350 * 200), 200)
         g_draw.line([(0, gy), (W, gy)], fill=(0, 0, 0, alpha))
     img = Image.alpha_composite(img.convert("RGBA"), grad).convert("RGB")
     draw = ImageDraw.Draw(img)
 
-    f_title = fonts["mono_title"]
+    if card.get("mono_title_size"):
+        f_title = load_font(int(card["mono_title_size"]), b"ExtraBold")
+    else:
+        f_title = fonts["mono_title"]
     title = card.get("title", "")
     lines = [ln for ln in title.split("\n") if ln.strip() != ""]
 
@@ -1000,27 +1030,52 @@ def render_mono_cover(img, card, fonts):
         if not clean:
             continue
         lw = text_w(clean, f_title)
-        ly = MONO_TITLE_Y + i * sp
+        ly = title_y + i * sp
         # 줄별 레드 하이라이트 (텍스트 근처만)
         draw.rectangle(
-            [(MONO_TITLE_X - MONO_HL_PAD_X, ly - MONO_HL_PAD_Y_TOP),
-             (MONO_TITLE_X + lw + MONO_HL_PAD_X, ly + lh + MONO_HL_PAD_Y_BOT)],
+            [(title_x - MONO_HL_PAD_X, ly - MONO_HL_PAD_Y_TOP),
+             (title_x + lw + MONO_HL_PAD_X, ly + lh + MONO_HL_PAD_Y_BOT)],
             fill=hl_color,
         )
         # 흰색 텍스트
-        draw.text((MONO_TITLE_X, ly), clean, font=f_title, fill=text_color)
+        draw.text((title_x, ly), clean, font=f_title, fill=text_color)
 
     return img
 
 
 def render_mono_content(img, card, fonts):
     """Mono 콘텐츠/CTA — 순검정 위에 문단 단위 텍스트."""
+    if card.get("side_art") and os.path.exists(card["side_art"]):
+        try:
+            art = Image.open(card["side_art"]).convert("RGBA")
+            art_size = int(card.get("side_art_size", 330))
+            art.thumbnail((art_size, art_size), Image.LANCZOS)
+            ax = int(card.get("side_art_x", W - PAD - art.width))
+            ay = int(card.get("side_art_y", SAFE_TOP + (SAFE_H - art.height) // 2))
+            layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            layer.alpha_composite(art, (ax, ay))
+            img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+        except Exception as e:
+            print(f"    side_art 로드 실패 ({card['side_art']}): {e}")
+
     draw = ImageDraw.Draw(img)
 
-    f_body = fonts["mono_body"]
+    body_weight = card.get("mono_body_weight", "SemiBold").encode("utf-8")
+    body_font_path = NOTO_FONT_PATH if card.get("mono_body_font") == "noto" else FONT_PATH
+    if card.get("mono_body_size"):
+        f_body = load_font(int(card["mono_body_size"]), body_weight, body_font_path)
+    else:
+        f_body = fonts["mono_body"]
+    heading_weight = card.get("mono_heading_weight", "ExtraBold").encode("utf-8")
+    f_heading = (
+        load_font(int(card["mono_heading_size"]), heading_weight)
+        if card.get("mono_heading_size")
+        else f_body
+    )
     f_caption = fonts["mono_caption"]
 
     body_sp = int(line_h(f_body) * 1.18)  # 한 문단 내 줄 간격 (레퍼런스 기준)
+    heading_sp = int(line_h(f_heading) * 1.12)
     para_gap = int(line_h(f_body) * 0.75)  # 문단 사이 공백 (1줄 크기 이하로 타이트)
 
     body_text = card.get("body", "")
@@ -1034,9 +1089,11 @@ def render_mono_content(img, card, fonts):
     max_w = W - 2 * PAD
     total_h = 0
     para_heights = []
-    for p in paragraphs:
-        lines = _count_wrapped_lines(p, f_body, max_w)
-        h = lines * body_sp
+    for i, p in enumerate(paragraphs):
+        p_font = f_heading if i == 0 else f_body
+        p_sp = heading_sp if i == 0 else body_sp
+        lines = _count_wrapped_lines(p, p_font, max_w)
+        h = lines * p_sp
         para_heights.append(h)
         total_h += h
     total_h += para_gap * max(len(paragraphs) - 1, 0)
@@ -1052,12 +1109,15 @@ def render_mono_content(img, card, fonts):
         sy = profile_top - 60 - total_h
     else:  # middle
         sy = SAFE_TOP + (SAFE_H - total_h) // 2
+    sy += int(card.get("text_y_offset", 0))
 
     text_align = card.get("text_align", "left")
     y = sy
     for i, p in enumerate(paragraphs):
+        p_font = f_heading if i == 0 else f_body
+        p_sp = heading_sp if i == 0 else body_sp
         y = wrap_and_draw(
-            draw, p, PAD, y, f_body, body_sp,
+            draw, p, PAD, y, p_font, p_sp,
             COLORS["white"], COLORS["accent_bright"],
             align=text_align,
         )
@@ -1171,7 +1231,7 @@ def render_card(card, idx, total, fonts, assets):
             pp = card.get("photo_position")
             img = place_content_photo(img, content_photo, ta, tv, pp)
 
-        if card_type == "content":
+        if card_type == "content" and style != "cta_dark":
             img, text_end_y, headline_start_y = render_content(img, card, fonts)
             text_valign = card.get("text_valign", "middle")
             # 인용 위젯 우선, 그 다음 사진 프레임
@@ -1179,8 +1239,12 @@ def render_card(card, idx, total, fonts, assets):
                 img = place_quote_widget(img, card, fonts, text_end_y, text_valign, headline_start_y)
             elif card.get("photo_hint") and not content_photo:
                 img = place_placeholder_frame(img, text_end_y, text_valign, headline_start_y)
-        elif card_type == "cta":
+        elif card_type == "cta" or style == "cta_dark":
             img = render_cta(img, card, fonts)
+
+        # CTA는 고정 배경 이미지 자체가 완성본이므로 공통 프로필 푸터를 덧그리지 않는다.
+        if card_type == "cta" or style == "cta_dark":
+            return img
 
     # 공통 요소 (최종 이미지 위에)
     draw = ImageDraw.Draw(img)

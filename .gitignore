@@ -9,5 +9,15 @@ nul
 .gstack/
 .omc/
 output/
+
+# Local cardnews/design exports (keep generated results out of source control)
+assets/design-skill-screenshots/
+assets/design-skill-*.png
+assets/design-skills-*.png
+assets/fable5-*.png
+assets/grill-me-*.png
+assets/hermes-agent*.png
 *.bak*
 
+.DS_Store
+data/

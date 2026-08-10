@@ -1,0 +1,56 @@
+{
+  "title": "클로드 API 숨은 기능",
+  "handle_text": "AI TUSOL",
+  "style_family": "terminal",
+  "theme": { "preset": "claude" },
+  "cards": [
+    {
+      "type": "cover",
+      "style": "mono",
+      "title": "아무도 안 쓰는\n클로드 숨은 기능",
+      "bg_image": "assets/jack-dorsey-sequoia-ai.jpg"
+    },
+    {
+      "layout": "standard",
+      "kicker": "FEATURE 01 / PROMPT CACHING",
+      "headline": "프롬프트 캐싱으로 {accent}API 비용 90% 절감.{/accent}",
+      "body": "큰 시스템 프롬프트를 한 번만 보내고 캐싱하면, 반복 호출마다 {b}토큰 비용이 10분의 1{/b}로 줄어든다고 해요. 이 플래그의 존재조차 모르는 개발자가 대부분이라고 합니다.",
+      "terminal": {
+        "title": "api — prompt caching",
+        "lines": [
+          { "text": "system: [cache_control: ephemeral]" },
+          { "text": "cache hit  → cost: 0.30/Mtok", "accent": true },
+          { "text": "cache miss → cost: 3.00/Mtok" },
+          { "text": "→ 90% 절감. 코드 한 줄이면 끝.", "accent": true }
+        ]
+      }
+    },
+    {
+      "layout": "terminal-top",
+      "kicker": "FEATURE 02 / BATCH API",
+      "headline": "배치 API는 수천 건을 {accent}절반 가격에 처리한다.{/accent}",
+      "body": "한 번의 호출로 최대 10,000개의 프롬프트를 큐에 넣을 수 있어요. {b}50% 저렴하고, 속도 제한도 없고{/b}, 결과는 24시간 안에 도착한다고 합니다.",
+      "terminal": {
+        "title": "api — message batches",
+        "lines": [
+          { "text": "$ batches.create({ requests: 8400 })" },
+          { "text": "batch_id: msgbatch_0193f…", "accent": true },
+          { "text": "processing: async (no rate limit)" },
+          { "text": "cost: 50% off standard pricing", "accent": true }
+        ]
+      }
+    },
+    {
+      "layout": "text-only",
+      "kicker": "FEATURE 03 / WHY IT MATTERS",
+      "headline": "쓰는 사람만 아는 기능이 {accent}비용 구조를 바꾼다.{/accent}",
+      "body": "캐싱과 배치만 조합해도 같은 작업의 API 청구서가 {b}최대 95%까지{/b} 줄어들어요. 문서 한 페이지 차이가 이렇게 큽니다."
+    },
+    {
+      "style": "cta_dark",
+      "label": "SAVE THE POST",
+      "title": "지금 저장하고\n{accent}하나씩 써보세요{/accent}",
+      "body": "팔로우하면 매주 클로드 활용법을\n카드뉴스로 받아볼 수 있어요"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "title": "Claude 디자인 스킬 6가지",
+  "handle_text": "AI TUSOL",
+  "style_family": "clean",
+  "theme": {
+    "preset": "claude"
+  },
+  "cards": [
+    {
+      "type": "cover",
+      "style": "mono",
+      "title": "AI가 디자인할 때\n몰래 쓰는\n스킬 6가지",
+      "bg_image": "assets/skill-demos/00-cover.png"
+    },
+    {
+      "layout": "clean",
+      "number": 1,
+      "headline": "템플릿 냄새 지우는\n{accent}frontend-design{/accent}",
+      "body": "지시 없이 맡기면 어디서 본 듯한 보라 그라데이션이 나오죠. 이 스킬은 코드보다 {accent}아트 디렉션을 먼저{/accent} 잡습니다. 타이포·컬러·레이아웃을 의도 있게 골라 {b}템플릿 티가 안 나는 화면{/b}을 만들어요.",
+      "image": "assets/skill-demos/01-frontend-design.png"
+    },
+    {
+      "layout": "clean",
+      "number": 2,
+      "headline": "시안은 하나 말고\n{accent}한 번에 4개{/accent}",
+      "body": "디자인은 말로 고치는 것보다 보고 고르는 게 빨라요. {b}design-shotgun{/b}은 서로 다른 방향의 시안을 동시에 뽑아 {accent}비교 보드{/accent}에 띄웁니다. 마음에 드는 걸 고르면 그 방향으로 다듬어줘요.",
+      "image": "assets/skill-demos/02-design-shotgun.png"
+    },
+    {
+      "layout": "clean",
+      "number": 3,
+      "headline": "만든 다음엔\n{accent}디자이너의 눈{/accent}으로",
+      "body": "{b}design-review{/b}는 완성된 화면을 다시 훑으며 어긋난 간격, 흐린 위계, AI 특유의 밋밋함을 찾아냅니다. 발견한 문제는 {accent}코드까지 직접 수정{/accent}하고, 전후 스크린샷으로 증명해요.",
+      "image": "assets/skill-demos/03-design-review.png"
+    },
+    {
+      "layout": "clean",
+      "number": 4,
+      "headline": "차트가 촌스러우면\n{accent}대시보드도 끝{/accent}",
+      "body": "색을 감으로 고르면 그래프마다 톤이 튀죠. {b}dataviz{/b}는 검증된 {accent}컬러 공식과 차트 형태 규칙{/accent}으로, 라이트·다크 모드 어디서든 한 시스템처럼 읽히는 시각화를 만듭니다.",
+      "image": "assets/skill-demos/04-dataviz.png"
+    },
+    {
+      "layout": "clean",
+      "number": 5,
+      "headline": "말로 설명 말고\n{accent}그림 한 장{/accent}으로",
+      "body": "주제만 던지면 {b}visualize{/b}가 플로우차트·아키텍처·마인드맵 중 맞는 형식을 골라 {accent}손그림 느낌의 다이어그램{/accent}으로 그려줍니다. 구조 설명이 필요한 카드뉴스와 기획서에 바로 써요.",
+      "image": "assets/skill-demos/05-visualize.png"
+    },
+    {
+      "layout": "clean",
+      "number": 6,
+      "headline": "캔바도 이제\n{accent}대화로 편집{/accent}",
+      "body": "\"인스타 카드 만들어줘\" 한마디면 {b}Canva MCP{/b}가 캔바에서 디자인을 만들고, 문구 교체·리사이즈·PNG 내보내기까지 채팅으로 끝냅니다. {accent}마우스 없이 굴러가는 캔바{/accent}예요.",
+      "image": "assets/skill-demos/06-canva.png"
+    },
+    {
+      "style": "cta_dark",
+      "label": "저를 팔로우하세요",
+      "title": "댓글에 뭐라뭐라 남겨주세요",
+      "body": "",
+      "cta_image": "assets/cta-background-fixed.png",
+      "type": "cta"
+    }
+  ]
+}
